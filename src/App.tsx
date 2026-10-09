@@ -1,22 +1,35 @@
-import type { Note, NoteDTO } from "./types"
+import type { Note, NoteDTO, NoteFilter } from "./types"
 import { useEffect, useState } from "react"
 import NoteCard from "./NoteCard.tsx"
 import CreateNoteForm from "./CreateNoteForm.tsx"
 import { mapNoteFromDTO } from "./utils.ts"
 import { API_URL } from "./config.ts"
 import styles from "./css/App.module.css"
+import NoteFilterForm from "./NoteFilterForm.tsx"
 
 function App() {
   const [notes, setNotes] = useState<Note[]>([])
+  const [filters, setFilters] = useState<NoteFilter>({
+    showHidden: () => {},
+    sort: (params) => params.set("_sort", "-createdAt"),
+  })
+
+  const handleFilterChange = (filter: string, fn: (params: URLSearchParams) => void) => {
+    setFilters((prev) => ({ ...prev, [filter]: fn }))
+  }
 
   useEffect(() => {
-    fetch(`${API_URL}/notes`)
+    const params = new URLSearchParams()
+    Object.values(filters).forEach((fn) => fn(params))
+    const query = params.toString() ? `?${params.toString()}` : ""
+
+    fetch(`${API_URL}/notes${query}`)
       .then((res) => {
         if (!res.ok) throw new Error(`${res.status}`)
         return res.json()
       })
       .then((data: NoteDTO[]) => setNotes(data.map(mapNoteFromDTO)))
-  }, [])
+  }, [filters])
 
   const handleSubmit = (note: Omit<Note, "id">) => {
     fetch(`${API_URL}/notes`, {
@@ -28,7 +41,7 @@ function App() {
     })
       .then((res) => res.json())
       .then((note: NoteDTO) => {
-        setNotes((data) => [...data, mapNoteFromDTO(note)])
+        setNotes((data) => [mapNoteFromDTO(note), ...data])
       })
   }
 
@@ -58,6 +71,7 @@ function App() {
     <div className={styles.page}>
       <h1 className={styles.title}>Notes</h1>
       <CreateNoteForm onSubmit={handleSubmit} />
+      <NoteFilterForm onFilterChange={handleFilterChange} />
       {notes.map((note) => (
         <NoteCard key={note.id} note={note} onDelete={handleDelete} />
       ))}
