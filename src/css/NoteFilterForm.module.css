@@ -32,28 +32,6 @@
   box-shadow: 0 0 0 1px #2563eb;
 }
 
-.sortButton {
-  padding: 8px 16px;
-  background-color: white;
-  color: #2563eb;
-  border: 1px solid #2563eb;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.sortButton:hover {
-  background-color: #eff6ff;
-  transform: scale(1.04);
-}
-
-.sortButton:disabled {
-  background-color: #2563eb;
-  color: white;
-  cursor: default;
-  transform: none;
-}
-
 .checkbox {
   display: flex;
   align-items: center;

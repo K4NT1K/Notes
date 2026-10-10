@@ -26,7 +26,8 @@ export default function NoteFilterForm({ onFilterChange }: Props) {
   }
 
   const [sort, setSort] = useState<"newest" | "oldest">("newest")
-  const handleSortApply = (value: "newest" | "oldest") => {
+  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value as "newest" | "oldest"
     setSort(value)
     onFilterChange("sort", (params) => {
       params.set("_sort", value === "newest" ? "-createdAt" : "createdAt")
@@ -46,22 +47,10 @@ export default function NoteFilterForm({ onFilterChange }: Props) {
         />
       </div>
       <div className={styles.row}>
-        <button
-          className={styles.sortButton}
-          type="button"
-          onClick={() => handleSortApply("newest")}
-          disabled={sort === "newest"}
-        >
-          Новое сверху
-        </button>
-        <button
-          className={styles.sortButton}
-          type="button"
-          onClick={() => handleSortApply("oldest")}
-          disabled={sort === "oldest"}
-        >
-          Старое сверху
-        </button>
+        <select value={sort} onChange={handleSortChange}>
+          <option value="newest">Новое сверху</option>
+          <option value="oldest">Старое сверху</option>
+        </select>
       </div>
       <label className={styles.checkbox}>
         <input type="checkbox" checked={showHidden} onChange={handleShowHiddenChange} />
