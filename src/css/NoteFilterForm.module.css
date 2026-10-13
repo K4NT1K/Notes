@@ -37,3 +37,15 @@
   align-items: center;
   gap: 8px;
 }
+
+.tag {
+  padding: 2px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tagActive {
+  border-color: #2563eb;
+}

@@ -1,10 +1,11 @@
 interface Props {
   onFilterChange: (filter: string, fn: (params: URLSearchParams) => void) => void
+  allTags: string[]
 }
 import { useState } from "react"
 import styles from "./css/NoteFilterForm.module.css"
 
-export default function NoteFilterForm({ onFilterChange }: Props) {
+export default function NoteFilterForm({ onFilterChange, allTags }: Props) {
   const [search, setSearch] = useState("")
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value)
@@ -34,6 +35,15 @@ export default function NoteFilterForm({ onFilterChange }: Props) {
     })
   }
 
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const handleTagChange = (tag: string, checked: boolean) => {
+    const next = checked ? [...selectedTags, tag] : selectedTags.filter((t) => t !== tag)
+    setSelectedTags(next)
+    onFilterChange("tags", (params) => {
+      next.forEach((t) => params.append("tags", t))
+    })
+  }
+
   return (
     <div className={styles.filters}>
       <p className={styles.title}>Filters</p>
@@ -48,9 +58,24 @@ export default function NoteFilterForm({ onFilterChange }: Props) {
       </div>
       <div className={styles.row}>
         <select value={sort} onChange={handleSortChange}>
-          <option value="newest">Новое сверху</option>
-          <option value="oldest">Старое сверху</option>
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
         </select>
+      </div>
+      <div className={styles.row}>
+        {allTags.map((tag) => (
+          <label
+            key={tag}
+            className={`${styles.checkbox} ${styles.tag} ${selectedTags.includes(tag) ? styles.tagActive : ""}`}
+          >
+            <input
+              type="checkbox"
+              checked={selectedTags.includes(tag)}
+              onChange={(e) => handleTagChange(tag, e.target.checked)}
+            />
+            {tag}
+          </label>
+        ))}
       </div>
       <label className={styles.checkbox}>
         <input type="checkbox" checked={showHidden} onChange={handleShowHiddenChange} />
