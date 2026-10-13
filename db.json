@@ -6,7 +6,10 @@
       "content": "Изучить типизацию, кортежи, замыкание",
       "createdAt": "2026-09-14T11:15:37.037Z",
       "hidden": false,
-      "tags": ["Программирование", "Учёба"]
+      "tags": [
+        "Программирование",
+        "Учёба"
+      ]
     },
     {
       "id": "ydyHflXVfSE",
@@ -14,23 +17,22 @@
       "content": "video 3,4",
       "createdAt": "2026-09-27T09:45:42.569Z",
       "hidden": false,
-      "tags": ["homework", "school", "web-prog"]
+      "tags": [
+        "homework",
+        "school",
+        "web-prog"
+      ]
     },
     {
       "title": "Универ",
       "content": "учится на 10, ходить в универ",
       "createdAt": "2026-09-28T07:13:16.080Z",
       "hidden": true,
-      "tags": ["школа", "цели"],
+      "tags": [
+        "школа",
+        "цели"
+      ],
       "id": "1p3cSxDvJKQ"
-    },
-    {
-      "title": "123",
-      "content": "12312313",
-      "createdAt": "2026-10-09T20:37:49.380Z",
-      "hidden": false,
-      "tags": [],
-      "id": "DPabKVYqcGg"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
