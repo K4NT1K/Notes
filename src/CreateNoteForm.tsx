@@ -20,7 +20,7 @@ export default function CreateNoteForm({ onSubmit }: Props) {
     formState: { errors, isValid },
     reset,
   } = useForm<CreateNoteFormValues>({
-    mode: "onBlur",
+    mode: "onChange",
   })
 
   const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (data) => {
