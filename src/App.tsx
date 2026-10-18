@@ -1,8 +1,8 @@
-import type { Note, NoteDTO, NoteFilter } from "./types"
+import type { Note, NoteDTO, NoteFilter, NoteQuery } from "./types"
 import { useEffect, useState } from "react"
 import NoteCard from "./NoteCard.tsx"
 import CreateNoteForm from "./CreateNoteForm.tsx"
-import { mapNoteFromDTO } from "./utils.ts"
+import { mapNoteFromDTO, mapNoteToDTO } from "./utils.ts"
 import { API_URL } from "./config.ts"
 import styles from "./css/App.module.css"
 import NoteFilterForm from "./NoteFilterForm.tsx"
@@ -11,32 +11,38 @@ function App() {
   const [notes, setNotes] = useState<Note[]>([])
   const [allTags, setAllTags] = useState<string[]>([])
   const [filters, setFilters] = useState<NoteFilter>({
-    showHidden: () => {},
-    sort: (params) => params.set("_sort", "-createdAt"),
+    sort: (query) => {
+      query.sort = "-createdAt"
+    },
   })
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
 
-  const queryParams = (filters: NoteFilter) => {
+  const buildQueryString = (filters: NoteFilter, tags: string[]) => {
+    const query: NoteQuery = { where: {} }
+    Object.values(filters).forEach((fn) => fn(query))
+    if (tags.length > 0) {
+      query.where.or = tags.map((tag) => ({ tags: { contains: `,${tag},` } }))
+    }
     const params = new URLSearchParams()
-    Object.values(filters).forEach((fn) => fn(params))
-    const tags = params.getAll("tags")
-    params.delete("tags")
-    const query = params.toString() ? `?${params.toString()}` : ""
-    return { query, tags }
+    if (Object.keys(query.where).length > 0) {
+      params.set("_where", JSON.stringify(query.where))
+    }
+    if (query.sort) {
+      params.set("_sort", query.sort)
+    }
+    return params.toString() ? `?${params.toString()}` : ""
   }
+
+  const queryString = buildQueryString(filters, selectedTags)
 
   const [error, setError] = useState<string | null>(null)
 
   const applyNotes = (data: NoteDTO[]) => {
-    const { tags } = queryParams(filters)
-    let mapped = data.map(mapNoteFromDTO)
-    if (tags.length > 0) {
-      mapped = mapped.filter((note) => tags.some((tag) => note.tags.includes(tag)))
-    }
-    setNotes(mapped)
+    setNotes(data.map(mapNoteFromDTO))
   }
 
   const loadNotes = () => {
-    return fetch(`${API_URL}/notes${queryParams(filters).query}`)
+    return fetch(`${API_URL}/notes${queryString}`)
       .then((res) => {
         if (!res.ok) throw new Error(`Failed to fetch notes: ${res.status}`)
         return res.json()
@@ -54,7 +60,7 @@ function App() {
         return res.json()
       })
       .then((data: NoteDTO[]) => {
-        setAllTags([...new Set(data.flatMap((note) => note.tags))])
+        setAllTags([...new Set(data.flatMap((note) => mapNoteFromDTO(note).tags))])
       })
   }
 
@@ -70,7 +76,7 @@ function App() {
       console.error(err)
       setError("Could not load notes")
     })
-  }, [filters])
+  }, [queryString])
 
   const handleSubmit = (note: Omit<Note, "id">) => {
     fetch(`${API_URL}/notes`, {
@@ -78,7 +84,7 @@ function App() {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(note),
+      body: JSON.stringify(mapNoteToDTO(note)),
     })
       .then((res) => {
         if (!res.ok) throw new Error(`Failed to create note: ${res.status}`)
@@ -96,32 +102,15 @@ function App() {
       method: "DELETE",
     })
       .then((res) => {
-        if (!res.ok) {
-          throw new Error("Failed to delete note")
-        }
-        return fetch(`${API_URL}/notes${queryParams(filters).query}`)
-      })
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error("Failed to fetch notes")
-        }
-        return res.json()
-      })
-      .then((note: NoteDTO[]) => {
-        const { tags } = queryParams(filters)
-        let mapped = note.map(mapNoteFromDTO)
-        if (tags.length > 0) {
-          mapped = mapped.filter((note) => tags.some((tag) => note.tags.includes(tag)))
-        }
-        setNotes(mapped)
-        loadAllTags()
+        if (!res.ok) throw new Error("Failed to delete note")
+        return Promise.all([loadNotes(), loadAllTags()])
       })
       .catch((error) => {
         console.error("Error deleting note:", error)
       })
   }
 
-  const handleFilterChange = (filter: string, fn: (params: URLSearchParams) => void) => {
+  const handleFilterChange = (filter: string, fn: (query: NoteQuery) => void) => {
     setFilters((prev) => ({ ...prev, [filter]: fn }))
   }
 
@@ -129,7 +118,12 @@ function App() {
     <div className={styles.page}>
       <h1 className={styles.title}>Notes</h1>
       <CreateNoteForm onSubmit={handleSubmit} />
-      <NoteFilterForm allTags={allTags} onFilterChange={handleFilterChange} />
+      <NoteFilterForm
+        allTags={allTags}
+        selectedTags={selectedTags}
+        onTagsChange={setSelectedTags}
+        onFilterChange={handleFilterChange}
+      />
       {notes.map((note) => (
         <NoteCard key={note.id} note={note} onDelete={handleDelete} />
       ))}

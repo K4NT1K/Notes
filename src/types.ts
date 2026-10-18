@@ -13,7 +13,12 @@ export interface NoteDTO {
   content: string
   createdAt: string
   hidden: boolean
-  tags: string[]
+  tags: string
 }
 
-export type NoteFilter = Record<string, (params: URLSearchParams) => void>
+export interface NoteQuery {
+  where: Record<string, unknown>
+  sort?: string
+}
+
+export type NoteFilter = Record<string, (params: NoteQuery) => void>
