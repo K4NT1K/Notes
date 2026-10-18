@@ -1,17 +1,22 @@
-interface Props {
-  onFilterChange: (filter: string, fn: (params: URLSearchParams) => void) => void
-  allTags: string[]
-}
 import { useState } from "react"
 import styles from "./css/NoteFilterForm.module.css"
+import type { NoteQuery } from "./types"
 
-export default function NoteFilterForm({ onFilterChange, allTags }: Props) {
+interface Props {
+  onFilterChange: (filter: string, fn: (query: NoteQuery) => void) => void
+  allTags: string[]
+  selectedTags: string[]
+  onTagsChange: (tags: string[]) => void
+}
+
+export default function NoteFilterForm({ onFilterChange, onTagsChange, selectedTags, allTags }: Props) {
   const [search, setSearch] = useState("")
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value)
-    onFilterChange("search", (params) => {
-      if (e.target.value.trim()) {
-        params.set("title:contains", e.target.value.trim())
+    const value = e.target.value.trim()
+    onFilterChange("search", (query) => {
+      if (value) {
+        query.where.title = { contains: value }
       }
     })
   }
@@ -19,29 +24,29 @@ export default function NoteFilterForm({ onFilterChange, allTags }: Props) {
   const [showHidden, setShowHidden] = useState(true)
   const handleShowHiddenChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setShowHidden(e.target.checked)
-    onFilterChange("showHidden", (params) => {
-      if (!e.target.checked) {
-        params.set("hidden", "false")
-      }
-    })
+    if (!e.target.checked) {
+      onFilterChange("showHidden", (query) => {
+        query.where.hidden = { eq: false }
+      })
+    } else {
+      onFilterChange("showHidden", (query) => {
+        delete query.where.hidden
+      })
+    }
   }
 
   const [sort, setSort] = useState<"newest" | "oldest">("newest")
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value as "newest" | "oldest"
     setSort(value)
-    onFilterChange("sort", (params) => {
-      params.set("_sort", value === "newest" ? "-createdAt" : "createdAt")
+    onFilterChange("sort", (query) => {
+      query.sort = value === "newest" ? "-createdAt" : "createdAt"
     })
   }
 
-  const [selectedTags, setSelectedTags] = useState<string[]>([])
   const handleTagChange = (tag: string, checked: boolean) => {
     const next = checked ? [...selectedTags, tag] : selectedTags.filter((t) => t !== tag)
-    setSelectedTags(next)
-    onFilterChange("tags", (params) => {
-      next.forEach((t) => params.append("tags", t))
-    })
+    onTagsChange(next)
   }
 
   return (
