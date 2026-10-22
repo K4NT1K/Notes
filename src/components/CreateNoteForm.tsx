@@ -1,9 +1,9 @@
-import type { Note } from "./types.ts"
-import styles from "./css/CreateNoteForm.module.css"
+import type { Note } from "../types.ts"
+import styles from "../css/CreateNoteForm.module.css"
 import { useForm, type SubmitHandler } from "react-hook-form"
 
 interface Props {
-  onSubmit: (note: Omit<Note, "id">) => void
+  onSubmit: (note: Omit<Note, "id" | "authorId">) => void
 }
 
 type CreateNoteFormValues = {

@@ -1,6 +1,6 @@
 import { useState } from "react"
-import styles from "./css/NoteFilterForm.module.css"
-import type { NoteQuery } from "./types"
+import styles from "../css/NoteFilterForm.module.css"
+import type { NoteQuery } from "../types"
 
 interface Props {
   onFilterChange: (filter: string, fn: (query: NoteQuery) => void) => void

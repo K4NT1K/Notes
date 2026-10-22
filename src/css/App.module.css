@@ -1,13 +1,118 @@
 .page {
   max-width: 600px;
   margin: 0 auto;
-  min-height: 100vh;
   padding: 20px;
   font-family: Arial, sans-serif;
 }
 
 .title {
-  color: #000;
-  font-size: 6vh;
-  margin: 0 3% 3%;
+  color: #1f2937;
+  font-size: 32px;
+  margin: 0 0 20px;
+}
+
+.homePage,
+.loginPage {
+  max-width: 600px;
+  margin: 60px auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.homeText {
+  color: #4b5563;
+  margin: 0 0 24px;
+}
+
+.primaryLink,
+.primaryButton {
+  display: inline-block;
+  padding: 9px 16px;
+  margin: 0 6px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primaryLink:hover,
+.primaryButton:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+.primaryButton:disabled {
+  background-color: #93c5fd;
+  cursor: not-allowed;
+}
+
+.loginForm {
+  max-width: 360px;
+  padding: 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background-color: white;
+}
+
+.formLabel {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.formInput {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px;
+  margin-bottom: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.formInput:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.formError {
+  color: #dc2626;
+  margin: 0 0 12px;
+}
+
+.header {
+  border-bottom: 1px solid #d1d5db;
+  font-family: Arial, sans-serif;
+}
+
+.headerContent {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.headerLink {
+  color: #1f2937;
+  font-size: 30px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.logoutButton {
+  padding: 7px 12px;
+  background-color: white;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.logoutButton:hover {
+  background-color: #ff1e1ec8;
 }

@@ -1,7 +1,20 @@
 {
+  "users": [
+    {
+      "id": "xx1",
+      "email": "admin@gmail.com",
+      "password": "admin"
+    },
+    {
+      "id": "xx2",
+      "email": "user@gmail.com",
+      "password": "user"
+    }
+  ],
   "notes": [
     {
       "id": "dA0ytT_dx-E",
+      "authorId": "xx1",
       "title": "Выучить TS",
       "content": "Изучить типизацию, кортежи, замыкание",
       "createdAt": "2026-09-14T11:15:37.037Z",
@@ -10,6 +23,7 @@
     },
     {
       "id": "ydyHflXVfSE",
+      "authorId": "xx2",
       "title": "Do homework 2",
       "content": "video 3,4",
       "createdAt": "2026-09-27T09:45:42.569Z",
@@ -18,11 +32,21 @@
     },
     {
       "id": "1p3cSxDvJKQ",
+      "authorId": "xx1",
       "title": "Универ",
       "content": "учится на 10, ходить в универ",
       "createdAt": "2026-09-28T07:13:16.080Z",
       "hidden": true,
       "tags": ",школа,цели,"
+    },
+    {
+      "title": "school",
+      "authorId": "xx1",
+      "content": "hw",
+      "createdAt": "2026-10-22T18:18:53.162Z",
+      "hidden": false,
+      "tags": ",ts,js,hw,",
+      "id": "SHx33GAuFLw"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
