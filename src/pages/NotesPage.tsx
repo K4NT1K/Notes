@@ -115,7 +115,7 @@ export default function NotesPage() {
         onTagsChange={setSelectedTags}
         onFilterChange={handleFilterChange}
       />
-      <Link className={styles.primaryLink} to="/notes/new">
+      <Link className={styles.primaryLink} to="/notes/create">
         + Create Note
       </Link>
       {notes.map((note) => (

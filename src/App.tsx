@@ -42,7 +42,7 @@ const router = createBrowserRouter([
         element: <NotesPage />,
       },
       {
-        path: "/notes/new",
+        path: "/notes/create",
         element: <CreateNotePage />,
       },
     ],
