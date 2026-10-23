@@ -11,7 +11,7 @@ export default function Layout() {
 
     return (
         <div>
-            <header className={styles.header}>
+            <header>
                 <div className={styles.headerContent}>
                     <Link className={styles.headerLink} to="/">Notes</Link>
                     <button className={styles.logoutButton} type="button" onClick={() => setUser(null)}>

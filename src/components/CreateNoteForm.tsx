@@ -73,14 +73,16 @@ export default function CreateNoteForm({ onSubmit }: Props) {
         {errors.tags && <p className={styles.error}>{errors.tags.message}</p>}
       </div>
       <div className={styles.field}>
-        <label>
+        <label className={styles.checkbox}>
           <input type="checkbox" {...register("hidden")} />
           Hidden
         </label>
       </div>
-      <button className={styles.submitButton} type="submit" disabled={!isValid}>
-        Add note
-      </button>
+      <div className={styles.actions}>
+        <button className={styles.submitButton} type="submit" disabled={!isValid}>
+          Add note
+        </button>
+      </div>
     </form>
   )
 }

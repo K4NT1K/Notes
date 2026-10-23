@@ -12,9 +12,12 @@ const router = createBrowserRouter([
     element: (
       <main className={styles.homePage}>
         <h1 className={styles.title}>Notes</h1>
-        <p className={styles.homeText}>Place for your notes.</p>
-        <Link className={styles.primaryLink} to="/login">Login</Link>
-        <Link className={styles.primaryLink} to="/notes">Notes</Link>
+        <div className={styles.homeCard}>
+          <p className={styles.homeText}>Place for your notes.</p>
+          <div className={styles.homeActions}>
+            <Link className={styles.primaryLink} to="/notes">Notes</Link>
+          </div>
+        </div>
       </main>
     ),
   },

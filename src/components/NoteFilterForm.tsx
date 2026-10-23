@@ -56,16 +56,22 @@ export default function NoteFilterForm({ onFilterChange, onTagsChange, selectedT
         <input
           className={styles.input}
           type="text"
-          placeholder="Search..."
+          placeholder="Search by title..."
           value={search}
           onChange={handleSearchChange}
         />
       </div>
-      <div className={styles.row}>
-        <select value={sort} onChange={handleSortChange}>
-          <option value="newest">Newest</option>
-          <option value="oldest">Oldest</option>
-        </select>
+      <div className={styles.controls}>
+        <label className={styles.checkbox}>
+          <input type="checkbox" checked={showHidden} onChange={handleShowHiddenChange} />
+          Show hidden
+        </label>
+        <label className={styles.sort}>
+          <select className={styles.select} value={sort} onChange={handleSortChange}>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
       </div>
       <div className={styles.row}>
         {allTags.map((tag) => (
@@ -74,6 +80,7 @@ export default function NoteFilterForm({ onFilterChange, onTagsChange, selectedT
             className={`${styles.checkbox} ${styles.tag} ${selectedTags.includes(tag) ? styles.tagActive : ""}`}
           >
             <input
+              className={styles.tagInput}
               type="checkbox"
               checked={selectedTags.includes(tag)}
               onChange={(e) => handleTagChange(tag, e.target.checked)}
@@ -82,10 +89,6 @@ export default function NoteFilterForm({ onFilterChange, onTagsChange, selectedT
           </label>
         ))}
       </div>
-      <label className={styles.checkbox}>
-        <input type="checkbox" checked={showHidden} onChange={handleShowHiddenChange} />
-        Show Hidden
-      </label>
     </div>
   )
 }

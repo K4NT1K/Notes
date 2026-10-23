@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form"
 import { useState } from "react"
 import { API_URL } from "../config.ts"
-import { useNavigate } from "react-router"
+import { Navigate, useNavigate } from "react-router"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
 import styles from "../css/App.module.css"
 
@@ -12,7 +12,7 @@ type LoginFormValues = {
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { setUser } = useAuthContext()
+  const { user, setUser } = useAuthContext()
   const [ error, setError ] = useState<string | null>(null)
 
   const { register, handleSubmit, formState: { isValid } } = useForm<LoginFormValues>({
@@ -35,6 +35,10 @@ export default function LoginPage() {
           setError("user was not found")
         }
     })
+  }
+
+  if (user) {
+    return <Navigate to="/notes"/>
   }
 
   return (

@@ -133,7 +133,6 @@ export default function NotesPage() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}></h1>
       <CreateNoteForm onSubmit={handleSubmit} />
       <NoteFilterForm
         allTags={allTags}
