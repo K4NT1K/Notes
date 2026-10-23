@@ -1,5 +1,6 @@
 import type { Note } from "../types.ts"
 import styles from "../css/NoteCard.module.css"
+import { Link } from "react-router"
 
 interface Props {
   note: Note
@@ -23,6 +24,9 @@ export default function NoteCard({ note, onDelete }: Props) {
               </span>
             ))}
           </div>
+          <Link className={styles.deleteButton} to={`/notes/${note.id}/edit`}>
+            Edit
+          </Link>
           <button className={styles.deleteButton} onClick={() => onDelete(note.id)}>
             Delete
           </button>

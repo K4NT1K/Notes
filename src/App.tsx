@@ -8,6 +8,7 @@ import Layout from "./pages/Layout"
 import CreateNotePage from "./pages/CreateNotePage"
 import NotFound from "./pages/NotFound"
 import RegisterPage from "./pages/RegisterPage.tsx"
+import EditNotePage from "./pages/EditNotePage.tsx"
 
 const router = createBrowserRouter([
   {
@@ -45,6 +46,10 @@ const router = createBrowserRouter([
         path: "/notes/create",
         element: <CreateNotePage />,
       },
+      {
+        path: "/notes/:id/edit",
+        element: <EditNotePage />,
+      }
     ],
   },
   {
