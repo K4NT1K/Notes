@@ -9,6 +9,11 @@
       "id": "xx2",
       "email": "user@gmail.com",
       "password": "user"
+    },
+    {
+      "email": "mazhul@gmail.com",
+      "password": "map007",
+      "id": "mvMGEByGH-o"
     }
   ],
   "notes": [
@@ -47,6 +52,15 @@
       "tags": ",note,123,456,",
       "authorId": "xx1",
       "id": "lQEnM79bysg"
+    },
+    {
+      "title": "Life goal",
+      "content": "buy a car for yaroslav",
+      "createdAt": "2026-10-23T19:49:23.523Z",
+      "hidden": false,
+      "tags": ",car,life,yarik,",
+      "authorId": "mvMGEByGH-o",
+      "id": "mFrOP22SKqg"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

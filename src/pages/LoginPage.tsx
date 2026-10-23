@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form"
 import { useState } from "react"
 import { API_URL } from "../config.ts"
-import { Navigate, useNavigate } from "react-router"
+import { useNavigate } from "react-router"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
 import styles from "../css/App.module.css"
 
@@ -38,7 +38,8 @@ export default function LoginPage() {
   }
 
   if (user) {
-    return <Navigate to="/notes"/>
+    navigate("/notes")
+    return null
   }
 
   return (
@@ -51,6 +52,7 @@ export default function LoginPage() {
         <input className={styles.formInput} id="password" type="password" placeholder="Password" {...register("password", { required: true })} />
         {error && <p className={styles.formError}>{error}</p>}
         <button className={styles.primaryButton} type="submit" disabled={!isValid}>Login</button>
+        <button className={styles.primaryButton} type="button" onClick={() => navigate("/register")}>Register</button>
       </form>
     </main>
   )

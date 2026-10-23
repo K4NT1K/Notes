@@ -8,11 +8,11 @@ interface Props {
 
 export default function NoteCard({ note, onDelete }: Props) {
   return (
-      <div className={styles.container}>
-        <div className={styles.heading}>
-          <h2 className={styles.noteTitle}>{note.title}</h2>
-          <p className={styles.badge}>{note.hidden ? "Hidden" : "Visible"}</p>
-        </div>
+    <div className={styles.container}>
+      <div className={styles.heading}>
+        <h2 className={styles.noteTitle}>{note.title}</h2>
+        <p className={styles.badge}>{note.hidden ? "Hidden" : "Visible"}</p>
+      </div>
         <p className={styles.date}>{note.createdAt.toLocaleDateString()}</p>
         <p className={styles.content}>{note.content}</p>
         <div className={styles.row}>

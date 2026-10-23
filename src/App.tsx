@@ -7,6 +7,7 @@ import NotesPage from "./pages/NotesPage"
 import Layout from "./pages/Layout"
 import CreateNotePage from "./pages/CreateNotePage"
 import NotFound from "./pages/NotFound"
+import RegisterPage from "./pages/RegisterPage.tsx"
 
 const router = createBrowserRouter([
   {
@@ -28,6 +29,10 @@ const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginPage />,
+  },
+  {
+    path: "/register",
+    element: <RegisterPage />,
   },
   {
     element: <Layout />,
