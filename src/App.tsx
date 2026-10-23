@@ -1,10 +1,11 @@
 import { createBrowserRouter, Link } from "react-router"
-import { RouterProvider } from "react-router/dom"
+import { RouterProvider } from "react-router"
+import { AuthProvider } from "./hooks/useAuthContext"
+import styles from "./css/App.module.css"
 import LoginPage from "./pages/LoginPage"
 import NotesPage from "./pages/NotesPage"
-import { AuthProvider } from "./hooks/useAuthContext"
 import Layout from "./pages/Layout"
-import styles from "./css/App.module.css"
+import NotFound from "./pages/NotFound"
 
 const router = createBrowserRouter([
   {
@@ -33,6 +34,10 @@ const router = createBrowserRouter([
         element: <NotesPage />,
       },
     ],
+  },
+  {
+    path: "*",
+    element: <NotFound />,
   },
 ])
 

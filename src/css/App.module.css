@@ -24,7 +24,7 @@
 }
 
 .homeText {
-  font-size: 18px;
+  font-size: 16px;
   color: #666;
   margin: 0 0 20px;
 }
@@ -113,4 +113,18 @@
 
 .logoutButton:hover {
   background-color: #f1f1f1;
+}
+
+.notFoundPage {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.notFoundContent {
+  max-width: 720px;
 }
