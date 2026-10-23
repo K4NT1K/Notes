@@ -1,12 +1,12 @@
 import type { Note, NoteDTO, NoteFilter, NoteQuery } from "../types"
 import { useEffect, useState } from "react"
 import NoteCard from "../components/NoteCard.tsx"
-import CreateNoteForm from "../components/CreateNoteForm.tsx"
-import { mapNoteFromDTO, mapNoteToDTO } from "../utils.ts"
+import { mapNoteFromDTO } from "../utils.ts"
 import { API_URL } from "../config.ts"
 import styles from "../css/App.module.css"
 import NoteFilterForm from "../components/NoteFilterForm.tsx"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { Link } from "react-router"
 
 export default function NotesPage() {
   const { user } = useAuthContext()
@@ -90,30 +90,6 @@ export default function NotesPage() {
     })
   }, [queryString])
 
-  const handleSubmit = (note: Omit<Note, "id" | "authorId">) => {
-    if (!user) {
-      setError("user does not exist")
-      return
-    }
-
-    fetch(`${API_URL}/notes`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(mapNoteToDTO({...note, authorId: user.id})),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to create note: ${res.status}`)
-        return res.json()
-      })
-      .then(() => Promise.all([loadNotes(), loadAllTags()]))
-      .catch((err) => {
-        console.error(err)
-        setError("Could not create note")
-      })
-  }
-
   const handleDelete = (id: string) => {
     fetch(`${API_URL}/notes/${id}`, {
       method: "DELETE",
@@ -133,13 +109,15 @@ export default function NotesPage() {
 
   return (
     <div className={styles.page}>
-      <CreateNoteForm onSubmit={handleSubmit} />
       <NoteFilterForm
         allTags={allTags}
         selectedTags={selectedTags}
         onTagsChange={setSelectedTags}
         onFilterChange={handleFilterChange}
       />
+      <Link className={styles.primaryLink} to="/notes/new">
+        + Create Note
+      </Link>
       {notes.map((note) => (
         <NoteCard key={note.id} note={note} onDelete={handleDelete} />
       ))}

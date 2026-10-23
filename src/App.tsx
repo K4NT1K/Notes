@@ -5,6 +5,7 @@ import styles from "./css/App.module.css"
 import LoginPage from "./pages/LoginPage"
 import NotesPage from "./pages/NotesPage"
 import Layout from "./pages/Layout"
+import CreateNotePage from "./pages/CreateNotePage"
 import NotFound from "./pages/NotFound"
 
 const router = createBrowserRouter([
@@ -16,7 +17,9 @@ const router = createBrowserRouter([
         <div className={styles.homeCard}>
           <p className={styles.homeText}>Place for your notes.</p>
           <div className={styles.homeActions}>
-            <Link className={styles.primaryLink} to="/notes">Notes</Link>
+            <Link className={styles.primaryLink} to="/notes">
+              Notes
+            </Link>
           </div>
         </div>
       </main>
@@ -32,6 +35,10 @@ const router = createBrowserRouter([
       {
         path: "/notes",
         element: <NotesPage />,
+      },
+      {
+        path: "/notes/new",
+        element: <CreateNotePage />,
       },
     ],
   },

@@ -76,8 +76,7 @@
 
 .formInput:focus {
   outline: none;
-  border-color: #888;
-  box-shadow: 0 0 0 1px #888;
+  border-color: #000;
 }
 
 .formError {
@@ -112,7 +111,10 @@
 }
 
 .logoutButton:hover {
-  background-color: #f1f1f1;
+  background-color: #b42318;
+  border-color: #b42318;
+  color: white;
+  transition: all 0.2s ease;
 }
 
 .notFoundPage {

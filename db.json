@@ -15,8 +15,8 @@
     {
       "id": "dA0ytT_dx-E",
       "authorId": "xx1",
-      "title": "Выучить TS",
-      "content": "Изучить типизацию, кортежи, замыкание",
+      "title": "Learn TypeScript",
+      "content": "Study:\n- typing\n- tuples\n- closures",
       "createdAt": "2026-09-14T11:15:37.037Z",
       "hidden": false,
       "tags": ",Программирование,Учёба,"
@@ -33,20 +33,20 @@
     {
       "id": "1p3cSxDvJKQ",
       "authorId": "xx1",
-      "title": "Универ",
-      "content": "учится на 10, ходить в универ",
+      "title": "university",
+      "content": "- gets 10 grades\n- goes to university",
       "createdAt": "2026-09-28T07:13:16.080Z",
       "hidden": true,
-      "tags": ",школа,цели,"
+      "tags": ",university,goals,"
     },
     {
-      "title": "school",
-      "authorId": "xx1",
-      "content": "hw",
-      "createdAt": "2026-10-22T18:18:53.162Z",
+      "title": "My super puper note",
+      "content": "- 123\n- 456",
+      "createdAt": "2026-10-23T18:23:16.363Z",
       "hidden": false,
-      "tags": ",ts,js,hw,",
-      "id": "SHx33GAuFLw"
+      "tags": ",note,123,456,",
+      "authorId": "xx1",
+      "id": "lQEnM79bysg"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

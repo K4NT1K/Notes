@@ -1,10 +1,11 @@
 import type { Note } from "../types.ts"
-import styles from "../css/CreateNoteForm.module.css"
+import styles from "../css/CreateNotePage.module.css"
 import { useForm, type SubmitHandler } from "react-hook-form"
-
-interface Props {
-  onSubmit: (note: Omit<Note, "id" | "authorId">) => void
-}
+import { useNavigate } from "react-router"
+import { useState } from "react"
+import { API_URL } from "../config.ts"
+import { mapNoteToDTO } from "../utils.ts"
+import { useAuthContext } from "../hooks/useAuthContext.tsx"
 
 type CreateNoteFormValues = {
   title: string
@@ -13,18 +14,22 @@ type CreateNoteFormValues = {
   tags: string
 }
 
-export default function CreateNoteForm({ onSubmit }: Props) {
+export default function CreateNotePage() {
+  const { user } = useAuthContext()
+  const navigate = useNavigate()
+  const [error, setError] = useState<string | null>(null)
+
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid },
     reset,
+    formState: { errors, isValid },
   } = useForm<CreateNoteFormValues>({
     mode: "onChange",
   })
 
   const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (data) => {
-    onSubmit({
+    handleCreateNote ({
       title: data.title.trim(),
       content: data.content.trim(),
       createdAt: new Date(),
@@ -34,7 +39,27 @@ export default function CreateNoteForm({ onSubmit }: Props) {
         .map((tag) => tag.trim())
         .filter((tag) => !!tag),
     })
-    reset()
+  }
+
+  const handleCreateNote = (note: Omit<Note, "id" | "authorId">) => {
+    setError(null)
+
+    fetch(`${API_URL}/notes`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(mapNoteToDTO({ ...note, authorId: user!.id })),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to create note: ${res.status}`)
+        return res.json()
+      })
+      .then(() => navigate("/notes"))
+      .catch((err) => {
+        console.error(err)
+        setError("Could not create note")
+      })
   }
 
   return (
@@ -82,7 +107,14 @@ export default function CreateNoteForm({ onSubmit }: Props) {
         <button className={styles.submitButton} type="submit" disabled={!isValid}>
           Add note
         </button>
+        <button className={styles.submitButton} type="button" onClick={() => reset()}>
+          Clear
+        </button>
+        <button className={styles.submitButton} type="button" onClick={() => navigate("/notes")}>
+          Cancel
+        </button>
       </div>
+      {error && <p>{error}</p>}
     </form>
   )
 }
