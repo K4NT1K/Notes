@@ -11,26 +11,28 @@ export default function NoteCard({ note, onDelete }: Props) {
   return (
     <div className={styles.container}>
       <div className={styles.heading}>
-        <h2 className={styles.noteTitle}>{note.title}</h2>
+        <h2 className={styles.noteTitle}>
+          <Link to={`/notes/${note.id}`}>{note.title}</Link>
+        </h2>
         <p className={styles.badge}>{note.hidden ? "Hidden" : "Visible"}</p>
       </div>
-        <p className={styles.date}>{note.createdAt.toLocaleDateString()}</p>
-        <p className={styles.content}>{note.content}</p>
-        <div className={styles.row}>
-          <div className={styles.tags}>
-            {note.tags.map((tag) => (
-              <span key={tag} className={styles.tag}>
-                {tag}
-              </span>
-            ))}
-          </div>
-          <Link className={styles.deleteButton} to={`/notes/${note.id}/edit`}>
-            Edit
-          </Link>
-          <button className={styles.deleteButton} onClick={() => onDelete(note.id)}>
-            Delete
-          </button>
+      <p className={styles.date}>{note.createdAt.toLocaleDateString()}</p>
+      <p className={styles.content}>{note.content}</p>
+      <div className={styles.row}>
+        <div className={styles.tags}>
+          {note.tags.map((tag) => (
+            <span key={tag} className={styles.tag}>
+              {tag}
+            </span>
+          ))}
         </div>
+        <Link className={styles.deleteButton} to={`/notes/${note.id}/edit`}>
+          Edit
+        </Link>
+        <button className={styles.deleteButton} onClick={() => onDelete(note.id)}>
+          Delete
+        </button>
       </div>
+    </div>
   )
 }

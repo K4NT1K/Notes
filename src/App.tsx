@@ -9,6 +9,7 @@ import CreateNotePage from "./pages/CreateNotePage"
 import NotFound from "./pages/NotFound"
 import RegisterPage from "./pages/RegisterPage.tsx"
 import EditNotePage from "./pages/EditNotePage.tsx"
+import NotePage from "./pages/NotePage.tsx"
 
 const router = createBrowserRouter([
   {
@@ -43,9 +44,13 @@ const router = createBrowserRouter([
         element: <NotesPage />,
       },
       {
+       path: "/notes/:id",
+       element: <NotePage />,
+      },
+      {
         path: "/notes/create",
         element: <CreateNotePage />,
-      },
+      },  
       {
         path: "/notes/:id/edit",
         element: <EditNotePage />,
