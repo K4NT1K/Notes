@@ -107,10 +107,10 @@ export default function CreateNotePage() {
         <button className={styles.submitButton} type="submit" disabled={!isValid}>
           Add note
         </button>
-        <button className={styles.submitButton} type="button" onClick={() => reset()}>
+        <button className={styles.secondaryButton} type="button" onClick={() => reset()}>
           Clear
         </button>
-        <button className={styles.submitButton} type="button" onClick={() => navigate(-1)}>
+        <button className={styles.secondaryButton} type="button" onClick={() => navigate(-1)}>
           Cancel
         </button>
       </div>

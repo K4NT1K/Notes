@@ -61,7 +61,7 @@ export default function NotePage() {
 
   return (
     <main className={appStyles.page}>
-      <article className={styles.container}>
+      <article className={`${styles.container} ${note.hidden ? styles.hidden : ""}`}>
         <div className={styles.heading}>
           <h1 className={styles.noteTitle}>{note.title}</h1>
           <span className={styles.badge}>{note.hidden ? "Hidden" : "Visible"}</span>

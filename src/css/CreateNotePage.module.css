@@ -1,6 +1,8 @@
 .form {
-  max-width: 600px;
-  margin: 0 auto;
+  max-width: 560px;
+  width: calc(100% - 40px);
+  box-sizing: border-box;
+  margin: 0 auto 30px;
   background-color: white;
   border: 1px solid #e1e1e1;
   border-radius: 7px;
@@ -41,7 +43,11 @@
 
 .actions {
   display: flex;
-  margin-top: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
 }
 
 .error {
@@ -50,7 +56,7 @@
   font-size: 13px;
 }
 
-.submitButton {
+.submitButton, .secondaryButton {
   padding: 6px 14px;
   background-color: #333;
   color: white;
@@ -67,4 +73,15 @@
   background-color: #a0a0a0;
   border-color: #a0a0a0;
   cursor: not-allowed;
+}
+
+.secondaryButton {
+  background-color: white;
+  color: #444;
+  border-color: #ddd;
+}
+
+.secondaryButton:hover {
+  background-color: #f1f1f1;
+  border-color: #aaa;
 }

@@ -157,13 +157,13 @@ export default function EditNotePage() {
           Save
         </button>
         <button
-          className={styles.submitButton}
+          className={styles.secondaryButton}
           type="button"
           onClick={() => reset({title: "", content: "", hidden: false, tags: ""})}
         >
           Clear
         </button>
-        <button className={styles.submitButton} type="button" onClick={() => navigate(-1)}>
+        <button className={styles.secondaryButton} type="button" onClick={() => navigate(-1)}>
           Cancel
         </button>
       </div>

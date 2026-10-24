@@ -21,6 +21,32 @@
   font-weight: bold;
 }
 
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.titleLink:hover {
+  color: #666;
+}
+
+.hidden {
+  background-color: #f2f2f2;
+  border-color: #d2d2d2;
+  color: #666;
+}
+
+.hidden .badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background-color: #e2e2e2;
+  color: #555;
+}
+
+.hidden .tag {
+  background-color: #e5e5e5;
+}
+
 .badge {
   margin: 0;
   color: #777;
@@ -40,9 +66,16 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
 }
 
 .tags {
@@ -59,15 +92,24 @@
   font-size: 12px;
 }
 
-.deleteButton {
+.deleteButton, .editLink {
+  display: inline-block;
   padding: 5px 14px;
   background-color: white;
   color: #444;
   border: 1px solid #ddd;
   border-radius: 5px;
   cursor: pointer;
+  text-decoration: none;
+}
+
+.editLink:hover {
+  background-color: #f1f1f1;
+  border-color: #aaa;
 }
 
 .deleteButton:hover {
-  background-color: #f1f1f1;
+  background-color: #fff1f0;
+  border-color: #b42318;
+  color: #b42318;
 }

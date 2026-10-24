@@ -100,12 +100,14 @@ export default function RegisterPage() {
           {...register("password", { required: true })}
         />
         {error && <p className={styles.formError}>{error}</p>}
-        <button className={styles.primaryButton} type="submit" disabled={!isValid}>
-          Register
-        </button>
-        <button className={styles.primaryButton} type="button" onClick={() => navigate(-1)}>
-          Cancel
-        </button>
+        <div className={styles.formActions}>
+          <button className={styles.primaryButton} type="submit" disabled={!isValid}>
+            Register
+          </button>
+          <button className={styles.secondaryButton} type="button" onClick={() => navigate(-1)}>
+            Cancel
+          </button>
+        </div>
       </form>
     </main>
   )

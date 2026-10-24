@@ -9,10 +9,10 @@ interface Props {
 
 export default function NoteCard({ note, onDelete }: Props) {
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${note.hidden ? styles.hidden : ""}`}>
       <div className={styles.heading}>
         <h2 className={styles.noteTitle}>
-          <Link to={`/notes/${note.id}`}>{note.title}</Link>
+          <Link className={styles.titleLink} to={`/notes/${note.id}`}>{note.title}</Link>
         </h2>
         <p className={styles.badge}>{note.hidden ? "Hidden" : "Visible"}</p>
       </div>
@@ -26,12 +26,14 @@ export default function NoteCard({ note, onDelete }: Props) {
             </span>
           ))}
         </div>
-        <Link className={styles.deleteButton} to={`/notes/${note.id}/edit`}>
-          Edit
-        </Link>
-        <button className={styles.deleteButton} onClick={() => onDelete(note.id)}>
-          Delete
-        </button>
+        <div className={styles.actions}>
+          <Link className={styles.editLink} to={`/notes/${note.id}/edit`}>
+            Edit
+          </Link>
+          <button className={styles.deleteButton} onClick={() => onDelete(note.id)}>
+            Delete
+          </button>
+        </div>
       </div>
     </div>
   )

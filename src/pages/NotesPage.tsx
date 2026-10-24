@@ -115,9 +115,11 @@ export default function NotesPage() {
         onTagsChange={setSelectedTags}
         onFilterChange={handleFilterChange}
       />
-      <Link className={styles.primaryLink} to="/notes/create">
-        + Create Note
-      </Link>
+      <div className={styles.notesActions}>
+        <Link className={styles.primaryLink} to="/notes/create">
+          + Create Note
+        </Link>
+      </div>
       {notes.map((note) => (
         <NoteCard key={note.id} note={note} onDelete={handleDelete} />
       ))}

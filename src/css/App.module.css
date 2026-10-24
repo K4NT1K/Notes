@@ -35,6 +35,58 @@
   gap: 10px;
 }
 
+.notesActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.secondaryButton {
+  padding: 6px 14px;
+  font-size: 12px;
+  background-color: white;
+  color: #444;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.secondaryButton:hover {
+  background-color: #f1f1f1;
+  border-color: #aaa;
+}
+
+.loginButton {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.authFooter {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
+  color: #666;
+  font-size: 13px;
+  text-align: center;
+}
+
+.textLink {
+  color: #333;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.textLink:hover {
+  color: #000;
+}
+
 .primaryLink, .primaryButton {
   display: inline-block;
   font-size: 12px;
@@ -85,7 +137,7 @@
 }
 
 .headerContent {
-  max-width: 560px;
+  max-width: 600px;
   margin: 0 auto;
   padding: 30px 20px 20px;
   display: flex;
@@ -99,6 +151,10 @@
   font-size: 32px;
   font-weight: bold;
   text-decoration: none;
+}
+
+.headerLink:hover {
+  color: #666;
 }
 
 .logoutButton {
