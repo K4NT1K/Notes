@@ -87,7 +87,7 @@ export default function RegisterPage() {
           id="email"
           type="email"
           placeholder="Email"
-          {...register("email", { required: true })}
+          {...register("email", { required: true, pattern: /^\s+@\s+.\s+$/ })}
         />
         <label className={styles.formLabel} htmlFor="password">
           Password
