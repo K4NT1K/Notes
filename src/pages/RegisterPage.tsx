@@ -86,7 +86,7 @@ export default function RegisterPage() {
           id="email"
           type="email"
           placeholder="Email"
-          {...register("email", { required: true, pattern: /^\s+@\s+.\s+$/ })}
+          {...register("email", { required: true, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ })}
         />
         <label className="mb-[6px] block text-[#666]" htmlFor="password">
           Password
@@ -100,10 +100,18 @@ export default function RegisterPage() {
         />
         {error && <p className="mt-0 mr-0 mb-[12px] ml-0 text-[#b42318]">{error}</p>}
         <div className="mt-[20px] flex flex-wrap gap-[10px]">
-          <button className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-[12px] text-white no-underline hover:bg-[#111] disabled:cursor-not-allowed disabled:border-[#a0a0a0] disabled:bg-[#a0a0a0]" type="submit" disabled={!isValid}>
+          <button
+            className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-[12px] text-white no-underline hover:bg-[#111] disabled:cursor-not-allowed disabled:border-[#a0a0a0] disabled:bg-[#a0a0a0]"
+            type="submit"
+            disabled={!isValid}
+          >
             Register
           </button>
-          <button className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-[14px] py-[6px] text-[12px] text-[#444] hover:border-[#aaa] hover:bg-[#f1f1f1]" type="button" onClick={() => navigate(-1)}>
+          <button
+            className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-[14px] py-[6px] text-[12px] text-[#444] hover:border-[#aaa] hover:bg-[#f1f1f1]"
+            type="button"
+            onClick={() => navigate(-1)}
+          >
             Cancel
           </button>
         </div>
