@@ -96,7 +96,7 @@ export default function RegisterPage() {
           id="password"
           type="password"
           placeholder="Password"
-          {...register("password", { required: true })}
+          {...register("password", { required: true, minLength: 4 })}
         />
         {error && <p className="mt-0 mr-0 mb-[12px] ml-0 text-[#b42318]">{error}</p>}
         <div className="mt-[20px] flex flex-wrap gap-[10px]">
