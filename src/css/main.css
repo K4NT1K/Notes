@@ -1,24 +1,2 @@
 @import "tailwindcss";
 @source not "../../db.json";
-
-body {
-  margin: 0;
-  background-color: #fafafa;
-  color: #262626;
-  font-family: Arial, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-button, input, textarea, select {
-  font: inherit;
-}
-
-input[type="checkbox"] {
-  accent-color: #444;
-}
-
-button:focus-visible, a:focus-visible {
-  outline: 2px solid #777;
-  outline-offset: 3px;
-}

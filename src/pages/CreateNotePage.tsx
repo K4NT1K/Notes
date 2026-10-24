@@ -1,5 +1,4 @@
 import type { Note } from "../types.ts"
-import styles from "../css/CreateNotePage.module.css"
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { useNavigate } from "react-router"
 import { useState } from "react"
@@ -63,10 +62,10 @@ export default function CreateNotePage() {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit(handleFormSubmit)}>
-      <div className={styles.field}>
+    <form className="mx-auto mt-0 mb-[30px] box-border w-[calc(100%_-_40px)] max-w-[560px] rounded-[7px] border border-[#e1e1e1] bg-white p-[18px]" onSubmit={handleSubmit(handleFormSubmit)}>
+      <div className="mb-[10px]">
         <input
-          className={styles.input}
+          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-[10px] py-[8px] focus:border-black focus:[outline:none]"
           type="text"
           placeholder="Title"
           {...register("title", {
@@ -75,14 +74,14 @@ export default function CreateNotePage() {
             },
           })}
         />
-        {errors.title && <p className={styles.error}>{errors.title.message}</p>}
+        {errors.title && <p className="mt-[5px] mr-0 mb-0 ml-0 text-[13px] text-[#b42318]">{errors.title.message}</p>}
       </div>
-      <div className={styles.field}>
-        <textarea className={styles.textarea} placeholder="Write something..." {...register("content")} />
+      <div className="mb-[10px]">
+        <textarea className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-[10px] py-[8px] focus:border-black focus:[outline:none] min-h-[70px] resize-y" placeholder="Write something..." {...register("content")} />
       </div>
-      <div className={styles.field}>
+      <div className="mb-[10px]">
         <input
-          className={styles.input}
+          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-[10px] py-[8px] focus:border-black focus:[outline:none]"
           type="text"
           placeholder="tag1, tag2, tag3"
           {...register("tags", {
@@ -95,22 +94,22 @@ export default function CreateNotePage() {
             },
           })}
         />
-        {errors.tags && <p className={styles.error}>{errors.tags.message}</p>}
+        {errors.tags && <p className="mt-[5px] mr-0 mb-0 ml-0 text-[13px] text-[#b42318]">{errors.tags.message}</p>}
       </div>
-      <div className={styles.field}>
-        <label className={styles.checkbox}>
+      <div className="mb-[10px]">
+        <label className="flex items-center gap-[6px] text-[13px] text-[#666]">
           <input type="checkbox" {...register("hidden")} />
           Hidden
         </label>
       </div>
-      <div className={styles.actions}>
-        <button className={styles.submitButton} type="submit" disabled={!isValid}>
+      <div className="mt-[18px] flex flex-wrap gap-[10px] border-t border-[#eee] pt-[16px]">
+        <button className="cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-white hover:bg-[#111] disabled:cursor-not-allowed disabled:border-[#a0a0a0] disabled:bg-[#a0a0a0]" type="submit" disabled={!isValid}>
           Add note
         </button>
-        <button className={styles.secondaryButton} type="button" onClick={() => reset()}>
+        <button className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-[14px] py-[6px] text-[#444] hover:border-[#aaa] hover:bg-[#f1f1f1]" type="button" onClick={() => reset()}>
           Clear
         </button>
-        <button className={styles.secondaryButton} type="button" onClick={() => navigate(-1)}>
+        <button className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-[14px] py-[6px] text-[#444] hover:border-[#aaa] hover:bg-[#f1f1f1]" type="button" onClick={() => navigate(-1)}>
           Cancel
         </button>
       </div>

@@ -3,7 +3,6 @@ import { useEffect, useState } from "react"
 import NoteCard from "../components/NoteCard.tsx"
 import { mapNoteFromDTO } from "../utils.ts"
 import { API_URL } from "../config.ts"
-import styles from "../css/App.module.css"
 import NoteFilterForm from "../components/NoteFilterForm.tsx"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
 import { Link } from "react-router"
@@ -108,15 +107,15 @@ export default function NotesPage() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className="mx-auto max-w-[600px] px-[20px] pt-0 pb-[30px]">
       <NoteFilterForm
         allTags={allTags}
         selectedTags={selectedTags}
         onTagsChange={setSelectedTags}
         onFilterChange={handleFilterChange}
       />
-      <div className={styles.notesActions}>
-        <Link className={styles.primaryLink} to="/notes/create">
+      <div className="mb-[16px] flex justify-end">
+        <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-[12px] text-white no-underline hover:bg-[#111]" to="/notes/create">
           + Create Note
         </Link>
       </div>

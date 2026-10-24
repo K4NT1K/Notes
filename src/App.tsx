@@ -1,7 +1,6 @@
 import { createBrowserRouter, Link } from "react-router"
 import { RouterProvider } from "react-router"
 import { AuthProvider } from "./hooks/useAuthContext"
-import styles from "./css/App.module.css"
 import LoginPage from "./pages/LoginPage"
 import NotesPage from "./pages/NotesPage"
 import Layout from "./pages/Layout"
@@ -15,12 +14,12 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: (
-      <main className={styles.homePage}>
-        <h1 className={styles.title}>Notes</h1>
-        <div className={styles.homeCard}>
-          <p className={styles.homeText}>Place for your notes.</p>
-          <div className={styles.homeActions}>
-            <Link className={styles.primaryLink} to="/notes">
+      <main className="mx-auto my-[60px] max-w-[440px] px-[20px] py-0">
+        <h1 className="mt-0 mr-0 mb-[20px] ml-0 text-[32px] font-bold">Notes</h1>
+        <div className="rounded-[7px] border border-[#e1e1e1] bg-white p-[20px]">
+          <p className="mt-0 mr-0 mb-[20px] ml-0 text-[16px] text-[#666]">Place for your notes.</p>
+          <div className="flex flex-wrap gap-[10px]">
+            <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-[12px] text-white no-underline hover:bg-[#111]" to="/notes">
               Notes
             </Link>
           </div>
@@ -50,7 +49,7 @@ const router = createBrowserRouter([
       {
         path: "/notes/create",
         element: <CreateNotePage />,
-      },  
+      },
       {
         path: "/notes/:id/edit",
         element: <EditNotePage />,
