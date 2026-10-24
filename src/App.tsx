@@ -1,135 +1,71 @@
-import type { Note, NoteDTO, NoteFilter, NoteQuery } from "./types"
-import { useEffect, useState } from "react"
-import NoteCard from "./NoteCard.tsx"
-import CreateNoteForm from "./CreateNoteForm.tsx"
-import { mapNoteFromDTO, mapNoteToDTO } from "./utils.ts"
-import { API_URL } from "./config.ts"
-import styles from "./css/App.module.css"
-import NoteFilterForm from "./NoteFilterForm.tsx"
+import { createBrowserRouter, Link } from "react-router"
+import { RouterProvider } from "react-router"
+import { AuthProvider } from "./hooks/useAuthContext"
+import LoginPage from "./pages/LoginPage"
+import NotesPage from "./pages/NotesPage"
+import Layout from "./pages/Layout"
+import CreateNotePage from "./pages/CreateNotePage"
+import NotFound from "./pages/NotFound"
+import RegisterPage from "./pages/RegisterPage.tsx"
+import EditNotePage from "./pages/EditNotePage.tsx"
+import NotePage from "./pages/NotePage.tsx"
 
-function App() {
-  const [notes, setNotes] = useState<Note[]>([])
-  const [allTags, setAllTags] = useState<string[]>([])
-  const [filters, setFilters] = useState<NoteFilter>({
-    sort: (query) => {
-      query.sort = "-createdAt"
-    },
-  })
-  const [selectedTags, setSelectedTags] = useState<string[]>([])
-
-  const buildQueryString = (filters: NoteFilter, tags: string[]) => {
-    const query: NoteQuery = { where: {} }
-    Object.values(filters).forEach((fn) => fn(query))
-    if (tags.length > 0) {
-      query.where.or = tags.map((tag) => ({ tags: { contains: `,${tag},` } }))
-    }
-    const params = new URLSearchParams()
-    if (Object.keys(query.where).length > 0) {
-      params.set("_where", JSON.stringify(query.where))
-    }
-    if (query.sort) {
-      params.set("_sort", query.sort)
-    }
-    return params.toString() ? `?${params.toString()}` : ""
-  }
-
-  const queryString = buildQueryString(filters, selectedTags)
-
-  const [error, setError] = useState<string | null>(null)
-
-  const applyNotes = (data: NoteDTO[]) => {
-    setNotes(data.map(mapNoteFromDTO))
-  }
-
-  const loadNotes = () => {
-    return fetch(`${API_URL}/notes${queryString}`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to fetch notes: ${res.status}`)
-        return res.json()
-      })
-      .then((data: NoteDTO[]) => {
-        applyNotes(data)
-        setError(null)
-      })
-  }
-
-  const loadAllTags = () => {
-    return fetch(`${API_URL}/notes`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to fetch tags: ${res.status}`)
-        return res.json()
-      })
-      .then((data: NoteDTO[]) => {
-        setAllTags([...new Set(data.flatMap((note) => mapNoteFromDTO(note).tags))])
-      })
-  }
-
-  useEffect(() => {
-    loadAllTags().catch((err) => {
-      console.error(err)
-      setError("Could not load tags")
-    })
-  }, [])
-
-  useEffect(() => {
-    loadNotes().catch((err) => {
-      console.error(err)
-      setError("Could not load notes")
-    })
-  }, [queryString])
-
-  const handleSubmit = (note: Omit<Note, "id">) => {
-    fetch(`${API_URL}/notes`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: (
+      <main className="mx-auto my-[60px] max-w-[440px] px-[20px] py-0">
+        <h1 className="mt-0 mr-0 mb-[20px] ml-0 text-[32px] font-bold">Notes</h1>
+        <div className="rounded-[7px] border border-[#e1e1e1] bg-white p-[20px]">
+          <p className="mt-0 mr-0 mb-[20px] ml-0 text-[16px] text-[#666]">Place for your notes.</p>
+          <div className="flex flex-wrap gap-[10px]">
+            <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-[12px] text-white no-underline hover:bg-[#111]" to="/notes">
+              Notes
+            </Link>
+          </div>
+        </div>
+      </main>
+    ),
+  },
+  {
+    path: "/login",
+    element: <LoginPage />,
+  },
+  {
+    path: "/register",
+    element: <RegisterPage />,
+  },
+  {
+    element: <Layout />,
+    children: [
+      {
+        path: "/notes",
+        element: <NotesPage />,
       },
-      body: JSON.stringify(mapNoteToDTO(note)),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to create note: ${res.status}`)
-        return res.json()
-      })
-      .then(() => Promise.all([loadNotes(), loadAllTags()]))
-      .catch((err) => {
-        console.error(err)
-        setError("Could not create note")
-      })
-  }
+      {
+       path: "/notes/:id",
+       element: <NotePage />,
+      },
+      {
+        path: "/notes/create",
+        element: <CreateNotePage />,
+      },
+      {
+        path: "/notes/:id/edit",
+        element: <EditNotePage />,
+      }
+    ],
+  },
+  {
+    path: "*",
+    element: <NotFound />,
+  },
+])
 
-  const handleDelete = (id: string) => {
-    fetch(`${API_URL}/notes/${id}`, {
-      method: "DELETE",
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to delete note")
-        return Promise.all([loadNotes(), loadAllTags()])
-      })
-      .catch((error) => {
-        console.error("Error deleting note:", error)
-      })
-  }
-
-  const handleFilterChange = (filter: string, fn: (query: NoteQuery) => void) => {
-    setFilters((prev) => ({ ...prev, [filter]: fn }))
-  }
-
+export default function App() {
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Notes</h1>
-      <CreateNoteForm onSubmit={handleSubmit} />
-      <NoteFilterForm
-        allTags={allTags}
-        selectedTags={selectedTags}
-        onTagsChange={setSelectedTags}
-        onFilterChange={handleFilterChange}
-      />
-      {notes.map((note) => (
-        <NoteCard key={note.id} note={note} onDelete={handleDelete} />
-      ))}
-      {error && <p>{error}</p>}
-    </div>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   )
 }
-
-export default App
