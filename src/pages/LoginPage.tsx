@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form"
 import { useState } from "react"
 import { API_URL } from "../config.ts"
-import { useNavigate } from "react-router"
+import { Navigate, useNavigate } from "react-router"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
 import styles from "../css/App.module.css"
 
@@ -38,8 +38,7 @@ export default function LoginPage() {
   }
 
   if (user) {
-    navigate("/notes")
-    return null
+    return <Navigate to={"/notes"} />
   }
 
   return (
