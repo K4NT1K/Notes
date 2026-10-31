@@ -14,12 +14,12 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: (
-      <main className="mx-auto my-[60px] max-w-[440px] px-[20px] py-0">
-        <h1 className="mt-0 mr-0 mb-[20px] ml-0 text-[32px] font-bold">Notes</h1>
-        <div className="rounded-[7px] border border-[#e1e1e1] bg-white p-[20px]">
-          <p className="mt-0 mr-0 mb-[20px] ml-0 text-[16px] text-[#666]">Place for your notes.</p>
-          <div className="flex flex-wrap gap-[10px]">
-            <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-[12px] text-white no-underline hover:bg-[#111]" to="/notes">
+      <main className="mx-auto my-15 max-w-110 px-5 py-0">
+        <h1 className="mt-0 mr-0 mb-5 ml-0 text-[32px] font-bold">Notes</h1>
+        <div className="rounded-[7px] border border-[#e1e1e1] bg-white p-5">
+          <p className="mt-0 mr-0 mb-5 ml-0 text-[16px] text-[#666]">Place for your notes.</p>
+          <div className="flex flex-wrap gap-2.5">
+            <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-[12px] text-white no-underline hover:bg-[#111]" to="/notes">
               Notes
             </Link>
           </div>

@@ -58,31 +58,31 @@ export default function NotePage() {
   }
 
   return (
-    <main className="mx-auto max-w-[600px] px-[20px] pt-0 pb-[30px]">
-      <article className={`mb-[12px] rounded-[7px] border p-[18px] [overflow-wrap:anywhere] ${note.hidden ? "border-[#d2d2d2] bg-[#f2f2f2] text-[#666]" : "border-[#e1e1e1] bg-white"}`}>
-        <div className="mb-[6px] flex items-baseline justify-between gap-[16px]">
+    <main className="mx-auto max-w-150 px-5 pt-0 pb-7.5">
+      <article className={`mb-3 rounded-[7px] border p-4.5 wrap-anywhere ${note.hidden ? "border-[#d2d2d2] bg-[#f2f2f2] text-[#666]" : "border-[#e1e1e1] bg-white"}`}>
+        <div className="mb-1.5 flex items-baseline justify-between gap-4">
           <h1 className="m-0 text-[17px] font-bold">{note.title}</h1>
-          <span className={`m-0 text-[12px] ${note.hidden ? "rounded-[4px] bg-[#e2e2e2] px-[8px] py-[2px] text-[#555]" : "text-[#777]"}`}>{note.hidden ? "Hidden" : "Visible"}</span>
+          <span className={`m-0 text-[12px] ${note.hidden ? "rounded-sm bg-[#e2e2e2] px-2 py-0.5 text-[#555]" : "text-[#777]"}`}>{note.hidden ? "Hidden" : "Visible"}</span>
         </div>
 
-        <p className="mt-0 mr-0 mb-[10px] ml-0 text-[12px] text-[#777]">{note.createdAt.toLocaleDateString()}</p>
+        <p className="mt-0 mr-0 mb-2.5 ml-0 text-[12px] text-[#777]">{note.createdAt.toLocaleDateString()}</p>
 
-        <p className="mt-0 mr-0 mb-[16px] ml-0 whitespace-pre-wrap">{note.content}</p>
+        <p className="mt-0 mr-0 mb-4 ml-0 whitespace-pre-wrap">{note.content}</p>
 
-        <div className="flex flex-wrap gap-[6px]">
+        <div className="flex flex-wrap gap-1.5">
           {note.tags.map((tag) => (
-            <span className={`rounded-[14px] px-[9px] py-[1px] text-[12px] text-[#666] ${note.hidden ? "bg-[#e5e5e5]" : "bg-[#f2f2f2]"}`} key={tag}>
+            <span className={`rounded-[14px] px-2.25 py-px text-[12px] text-[#666] ${note.hidden ? "bg-[#e5e5e5]" : "bg-[#f2f2f2]"}`} key={tag}>
               {tag}
             </span>
           ))}
         </div>
       </article>
 
-      <div className="flex flex-wrap gap-[10px]">
-        <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-[12px] text-white no-underline hover:bg-[#111]" to="/notes">
+      <div className="flex flex-wrap gap-2.5">
+        <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-[12px] text-white no-underline hover:bg-[#111]" to="/notes">
           Return
         </Link>
-        <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-[12px] text-white no-underline hover:bg-[#111]" to={`/notes/${note.id}/edit`}>
+        <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-[12px] text-white no-underline hover:bg-[#111]" to={`/notes/${note.id}/edit`}>
           Edit
         </Link>
       </div>

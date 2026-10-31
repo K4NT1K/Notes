@@ -107,15 +107,15 @@ export default function NotesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[600px] px-[20px] pt-0 pb-[30px]">
+    <div className="mx-auto max-w-150 px-5 pt-0 pb-7.5">
       <NoteFilterForm
         allTags={allTags}
         selectedTags={selectedTags}
         onTagsChange={setSelectedTags}
         onFilterChange={handleFilterChange}
       />
-      <div className="mb-[16px] flex justify-end">
-        <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-[12px] text-white no-underline hover:bg-[#111]" to="/notes/create">
+      <div className="mb-4 flex justify-end">
+        <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-[12px] text-white no-underline hover:bg-[#111]" to="/notes/create">
           + Create Note
         </Link>
       </div>
