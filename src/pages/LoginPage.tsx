@@ -21,19 +21,22 @@ export default function LoginPage() {
   const handleLogin = (data: LoginFormValues) => {
     setError(null)
 
+    const values = {
+      email: { eq: data.email },
+      password: { eq: data.password }
+    }
     const params = new URLSearchParams()
-    params.set("email", data.email)
-    params.set("password", data.password)
+    params.set("_where", JSON.stringify(values))
     fetch(`${API_URL}/users?${params.toString()}`)
-    .then(res => res.json())
-    .then(([user]) => {
+      .then((res) => res.json())
+      .then(([user]) => {
         if (user) {
-            setUser(user)
-            navigate("/notes")
+          setUser(user)
+          navigate("/notes")
         } else {
           setError("user was not found")
         }
-    })
+      })
   }
 
   if (user) {
