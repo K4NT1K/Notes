@@ -6,6 +6,8 @@ interface Props {
   onDelete: (id: string) => void
 }
 
+const localeRu = new Intl.Locale("ru-RU")
+
 export default function NoteCard({ note, onDelete }: Props) {
   return (
     <div
@@ -20,7 +22,7 @@ export default function NoteCard({ note, onDelete }: Props) {
             {note.hidden ? "Hidden" : "Visible"}
           </p>
         </div>
-        <p className="mt-0 mr-0 mb-2.5 ml-0 text-[12px] text-[#777]">{note.createdAt.toLocaleDateString()}</p>
+        <p className="mt-0 mr-0 mb-2.5 ml-0 text-[12px] text-[#777]">{note.createdAt.toLocaleString(localeRu)}</p>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             {note.tags.map((tag) => (

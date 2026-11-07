@@ -5,6 +5,8 @@ import { API_URL } from "../config.ts"
 import { mapNoteFromDTO } from "../utils.ts"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
 
+const localeRu = new Intl.Locale("ru-RU")
+
 export default function NotePage() {
   const { id } = useParams<{ id: string }>()
   const { user } = useAuthContext()
@@ -65,7 +67,7 @@ export default function NotePage() {
           <span className={`m-0 text-[12px] ${note.hidden ? "rounded-sm bg-[#e2e2e2] px-2 py-0.5 text-[#555]" : "text-[#777]"}`}>{note.hidden ? "Hidden" : "Visible"}</span>
         </div>
 
-        <p className="mt-0 mr-0 mb-2.5 ml-0 text-[12px] text-[#777]">{note.createdAt.toLocaleDateString()}</p>
+        <p className="mt-0 mr-0 mb-2.5 ml-0 text-[12px] text-[#777]">{note.createdAt.toLocaleString(localeRu)}</p>
 
         <p className="mt-0 mr-0 mb-4 ml-0 whitespace-pre-wrap">{note.content}</p>
 
