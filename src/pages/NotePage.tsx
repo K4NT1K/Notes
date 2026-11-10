@@ -49,7 +49,15 @@ export default function NotePage() {
       })
   }, [id, userId])
 
-  if (error || !note) {
+  if (!note) {
+    return (
+      <div className={"flex h-full w-full items-center justify-center text-[2vh] text-[#666]"}>
+        Loading...
+      </div>
+    )
+  }
+
+  if (error) {
     return (
       <main>
         <p>{error || "Note not found"}</p>
