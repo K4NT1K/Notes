@@ -22,33 +22,33 @@ export default function NoteCard({ note, onDelete }: Props) {
           </p>
         </div>
         <p className="mt-0 mr-0 mb-2.5 ml-0 text-[12px] text-[#777]">{note.createdAt.toLocaleString(localeRu)}</p>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
-            {note.tags.map((tag) => (
-              <span
-                key={tag}
-                className={`rounded-[14px] px-2.25 py-px text-[12px] text-[#666] ${note.hidden ? "bg-[#e5e5e5]" : "bg-[#f2f2f2]"}`}
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-          <div className="ml-auto flex gap-2">
-            <Link
-              className="inline-block cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.25 text-[#444] no-underline hover:border-[#aaa] hover:bg-[#f1f1f1]"
-              to={`/notes/${note.id}/edit`}
-            >
-              Edit
-            </Link>
-            <button
-              className="inline-block cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.25 text-[#444] no-underline hover:border-[#b42318] hover:bg-[#fff1f0] hover:text-[#b42318]"
-              onClick={() => onDelete(note.id)}
-            >
-              Delete
-            </button>
-          </div>
-        </div>
       </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1.5">
+          {note.tags.map((tag) => (
+            <span
+              key={tag}
+              className={`rounded-[14px] px-2.25 py-px text-[12px] text-[#666] ${note.hidden ? "bg-[#e5e5e5]" : "bg-[#f2f2f2]"}`}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+        <div className="ml-auto flex gap-2">
+          <Link
+            className="inline-block cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.25 text-[#444] no-underline hover:border-[#aaa] hover:bg-[#f1f1f1]"
+            to={`/notes/${note.id}/edit`}
+          >
+            Edit
+          </Link>
+          <button
+            className="inline-block cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.25 text-[#444] no-underline hover:border-[#b42318] hover:bg-[#fff1f0] hover:text-[#b42318]"
+            onClick={() => onDelete(note.id)}
+          >
+            Delete
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
