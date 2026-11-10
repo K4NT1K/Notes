@@ -13,8 +13,10 @@ export default function NotePage() {
 
   const [note, setNote] = useState<Note | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    setLoading(true)
     setError(null)
     setNote(null)
 
@@ -45,23 +47,24 @@ export default function NotePage() {
         setNote(loadedNote)
       })
       .catch((err) => {
-        setError(err instanceof Error ? err.message : "Could not load note")
+        setError(err instanceof Error ? "Could not load note, please try again later" : err.message)
       })
+      .finally(() => {setLoading(false)})
   }, [id, userId])
 
-  if (!note) {
+  if (loading) {
     return (
-      <div className={"flex h-full w-full items-center justify-center text-[2vh] text-[#666]"}>
-        Loading...
-      </div>
+      <div className={"flex h-full w-full items-center justify-center text-[2vh] text-[#666]"}>Loading...</div>
     )
   }
 
   if (error) {
     return (
-      <main>
-        <p>{error || "Note not found"}</p>
-        <Link to="/notes">Back to notes</Link>
+      <main className={"flex h-full w-full flex-col items-center justify-center text-[2vh]"}>
+        <div className={"text-red-500"}>{error}</div>
+        <div className={"text-[#111]"}>
+          <Link to="/notes">Back to notes</Link>
+        </div>
       </main>
     )
   }
