@@ -25,31 +25,41 @@ export default function NotePage() {
       return
     }
 
-    fetch(`${API_URL}/notes/${id}`)
-      .then((res) => {
-        if (res.status === 404) {
-          throw new Error("Note not found")
+    const abortController = new AbortController()
+    ;(async () => {
+      try {
+        for (let i = 0; i < 3; i++) {
+          try {
+            const res = await fetch(`${API_URL}/notes/${id}`, { signal: abortController.signal })
+            if (res.status === 404) {
+              throw new Error("Note not found")
+            }
+            if (!res.ok) {
+              throw new Error("Could not load note")
+            }
+            const data: NoteDTO = await res.json()
+            setNote(mapNoteFromDTO(data))
+            setError(null)
+            return
+          } catch (err) {
+            if (i === 2) {
+              throw err
+            }
+          }
         }
-
-        if (!res.ok) {
-          throw new Error("Could not load note")
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return
         }
-
-        return res.json()
-      })
-      .then((data: NoteDTO) => {
-        const loadedNote = mapNoteFromDTO(data)
-
-        if (loadedNote.authorId !== userId) {
-          throw new Error("You cannot view this note")
-        }
-
-        setNote(loadedNote)
-      })
-      .catch((err) => {
-        setError(err instanceof Error ? "Could not load note, please try again later" : err.message)
-      })
-      .finally(() => {setLoading(false)})
+        setError("Could not load note, please try again later")
+      } finally {
+        setLoading(false)
+      }
+    })()
+    return () => {
+      console.log("aborting fetch")
+      abortController.abort()
+    }
   }, [id, userId])
 
   if (loading) {
@@ -66,6 +76,12 @@ export default function NotePage() {
           <Link to="/notes">Back to notes</Link>
         </div>
       </main>
+    )
+  }
+
+  if (!note) {
+    return (
+      <main className={"flex h-full w-full items-center justify-center text-[2vh] text-[#666]"}>Note not found</main>
     )
   }
 
