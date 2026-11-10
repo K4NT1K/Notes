@@ -1,12 +1,11 @@
 import type { Note } from "../types.ts"
 import { Link } from "react-router"
+import { localeRu } from "../config.ts"
 
 interface Props {
   note: Note
   onDelete: (id: string) => void
 }
-
-const localeRu = new Intl.Locale("ru-RU")
 
 export default function NoteCard({ note, onDelete }: Props) {
   return (

@@ -4,8 +4,7 @@ import type { Note, NoteDTO } from "../types.ts"
 import { API_URL } from "../config.ts"
 import { mapNoteFromDTO } from "../utils.ts"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
-
-const localeRu = new Intl.Locale("ru-RU")
+import { localeRu } from "../config.ts"
 
 export default function NotePage() {
   const { id } = useParams<{ id: string }>()
