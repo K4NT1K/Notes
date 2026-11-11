@@ -1,68 +1,28 @@
 import { Link, useParams } from "react-router"
-import { useEffect, useState } from "react"
 import type { Note, NoteDTO } from "../types.ts"
 import { API_URL } from "../config.ts"
 import { mapNoteFromDTO } from "../utils.ts"
-import { useAuthContext } from "../hooks/useAuthContext.tsx"
 import { localeRu } from "../config.ts"
+import { useQuery } from "@tanstack/react-query"
 
 export default function NotePage() {
   const { id } = useParams<{ id: string }>()
-  const { user } = useAuthContext()
-  const userId = user?.id
 
-  const [note, setNote] = useState<Note | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    setLoading(true)
-    setError(null)
-    setNote(null)
-
-    if (!id || !userId) {
-      setError("Note or user is missing")
-      return
-    }
-
-    const abortController = new AbortController()
-    ;(async () => {
-      try {
-        for (let i = 0; i < 3; i++) {
-          try {
-            const res = await fetch(`${API_URL}/notes/${id}`, { signal: abortController.signal })
-            if (res.status === 404) {
-              throw new Error("Note not found")
-            }
-            if (!res.ok) {
-              throw new Error("Could not load note")
-            }
-            const data: NoteDTO = await res.json()
-            setNote(mapNoteFromDTO(data))
-            setError(null)
-            return
-          } catch (err) {
-            if (i === 2) {
-              throw err
-            }
+  const { isLoading, error, data: note } = useQuery<Note, Error>({
+    queryKey: ["note", id],
+    queryFn: ({signal}) =>
+      fetch(`${API_URL}/notes/${id}`, { signal })
+        .then((res) => {
+          if (!res.ok) {
+            throw new Error(res.status === 404 ? "Note not found" : `Could not load note: ${res.status}`)
           }
-        }
-      } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") {
-          return
-        }
-        setError("Could not load note, please try again later")
-      } finally {
-        setLoading(false)
-      }
-    })()
-    return () => {
-      console.log("aborting fetch")
-      abortController.abort()
-    }
-  }, [id, userId])
+          return res.json()
+        })
+        .then((data: NoteDTO) => mapNoteFromDTO(data)),
+    staleTime: 5 * 60 * 1000,
+  })
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className={"flex h-full w-full items-center justify-center text-[2vh] text-[#666]"}>Loading...</div>
     )
@@ -71,7 +31,7 @@ export default function NotePage() {
   if (error) {
     return (
       <main className={"flex h-full w-full flex-col items-center justify-center text-[2vh]"}>
-        <div className={"text-red-500"}>{error}</div>
+        <div className={"text-red-500"}>{error.message}</div>
         <div className={"text-[#111]"}>
           <Link to="/notes">Back to notes</Link>
         </div>
