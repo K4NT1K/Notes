@@ -114,7 +114,7 @@ export default function EditNotePage() {
     <form className="mx-auto mt-0 mb-7.5 box-border w-[calc(100%-40px)] max-w-140 rounded-[7px] border border-[#e1e1e1] bg-white p-4.5" onSubmit={handleSubmit(handleFormSubmit)}>
       <div className="mb-2.5">
         <input
-          className="block box-border w-full rounded-[5px] border bg-white px-2.5 py-2 focus:border-black focus:outline-none"
+          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2 focus:border-black focus:outline-none"
           type="text"
           placeholder="Title"
           {...register("title", {
@@ -126,11 +126,11 @@ export default function EditNotePage() {
         {errors.title && <p className="mt-1.25 mr-0 mb-0 ml-0 text-[13px] text-[#b42318]">{errors.title.message}</p>}
       </div>
       <div className="mb-2.5">
-        <textarea className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2 focus:outline-none min-h-17.5 resize-y" placeholder="Write something..." {...register("content")} />
+        <textarea className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2 focus:border-black focus:outline-none min-h-17.5 resize-y" placeholder="Write something..." {...register("content")} />
       </div>
       <div className="mb-2.5">
         <input
-          className="block box-border w-full rounded-[5px] border bg-white px-2.5 py-2 focus:border-black focus:outline-none"
+          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2 focus:border-black focus:outline-none"
           type="text"
           placeholder="tag1, tag2, tag3"
           {...register("tags", {
@@ -151,8 +151,8 @@ export default function EditNotePage() {
           Hidden
         </label>
       </div>
-      <div className="mt-4.5 flex flex-wrap gap-2.5 border-t border-[#eee] pt-4">
-        <button className="cursor-pointer rounded-[5px] border px-3.5 py-1.5 text-white hover:bg-[#111] disabled:border-[#a0a0a0] disabled:bg-[#a0a0a0]" type="submit" disabled={!isValid}>
+      <div className="mt-4.5 flex flex-wrap gap-2.5 border-t border-[#111] pt-4">
+        <button className="cursor-pointer rounded-[5px] border px-3.5 py-1.5 text-black hover:bg-[#eee] disabled:border-[#a0a0a0] disabled:bg-[#a0a0a0]" type="submit" disabled={!isValid}>
           Save
         </button>
         <button
