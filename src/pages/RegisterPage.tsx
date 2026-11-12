@@ -82,7 +82,7 @@ export default function RegisterPage() {
           Email
         </label>
         <input
-          className="mb-4 block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2.25 focus:outline-none"
+          className="mb-4 block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2.25 focus:border-[#888] focus:outline-none"
           id="email"
           type="email"
           placeholder="Email"
@@ -92,7 +92,7 @@ export default function RegisterPage() {
           Password
         </label>
         <input
-          className="mb-4 block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2.25 focus:outline-none"
+          className="mb-4 block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2.25 focus:border-[#888] focus:outline-none"
           id="password"
           type="password"
           placeholder="Password"
@@ -101,7 +101,7 @@ export default function RegisterPage() {
         {error && <p className="mt-0 mr-0 mb-3 ml-0 text-[#b42318]">{error}</p>}
         <div className="mt-5 flex flex-wrap gap-2.5">
           <button
-            className="inline-block rounded-[5px] border border-[#333] px-3.5 py-1.5 text-[12px] text-white no-underline hover:bg-[#111] disabled:cursor-not-allowed disabled:bg-[#a0a0a0]"
+            className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-[12px] text-white no-underline hover:bg-[#111] disabled:cursor-not-allowed disabled:bg-[#a0a0a0]"
             type="submit"
             disabled={!isValid}
           >
