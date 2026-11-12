@@ -66,7 +66,11 @@ export default function NoteFilterForm({ onFilterChange, onTagsChange, selectedT
           Show hidden
         </label>
         <label className="flex items-center gap-1.5 text-[13px] text-[#666]">
-          <select className="rounded-[5px] border border-[#ddd] bg-white px-1.5 py-1 text-[#333]" value={sort} onChange={handleSortChange}>
+          <select
+            className="rounded-[5px] border border-[#ddd] bg-white px-1.5 py-1 text-[#333]"
+            value={sort}
+            onChange={handleSortChange}
+          >
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
           </select>
