@@ -1,7 +1,6 @@
-import type { Note } from "../types.ts"
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { useNavigate } from "react-router"
-import { useState } from "react"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { API_URL } from "../config.ts"
 import { mapNoteToDTO } from "../utils.ts"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
@@ -16,7 +15,7 @@ type CreateNoteFormValues = {
 export default function CreateNotePage() {
   const { user } = useAuthContext()
   const navigate = useNavigate()
-  const [error, setError] = useState<string | null>(null)
+  const queryClient = useQueryClient()
 
   const {
     register,
@@ -27,38 +26,47 @@ export default function CreateNotePage() {
     mode: "onChange",
   })
 
-  const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (data) => {
-    handleCreateNote({
-      title: data.title.trim(),
-      content: data.content.trim(),
-      createdAt: new Date(),
-      hidden: data.hidden,
-      tags: data.tags
+  const createMutation = useMutation({
+    mutationFn: async (values: CreateNoteFormValues) => {
+      if (!user) {
+        throw new Error("Sign in to create a note")
+      }
+
+      const authorId = user.id
+      const tags = values.tags
         .split(",")
         .map((tag) => tag.trim())
-        .filter((tag) => !!tag),
-    })
-  }
-
-  const handleCreateNote = (note: Omit<Note, "id" | "authorId">) => {
-    setError(null)
-
-    fetch(`${API_URL}/notes`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(mapNoteToDTO({ ...note, authorId: user!.id })),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to create note: ${res.status}`)
-        return res.json()
+        .filter(Boolean)
+      const note = mapNoteToDTO({
+        authorId,
+        title: values.title.trim(),
+        content: values.content.trim(),
+        createdAt: new Date(),
+        hidden: values.hidden,
+        tags,
       })
-      .then(() => navigate("/notes"))
-      .catch((err) => {
-        console.error(err)
-        setError("Could not create note")
+
+      const res = await fetch(`${API_URL}/notes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(note),
       })
+
+      if (!res.ok) {
+        throw new Error(`Could not create note (${res.status})`)
+      }
+
+      return authorId
+    },
+    onSuccess: (authorId) => queryClient.invalidateQueries({ queryKey: ["notes", authorId] }),
+  })
+
+  const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (values) => {
+    if (createMutation.isPending) return
+
+    createMutation.mutate(values, {
+      onSuccess: () => navigate("/notes"),
+    })
   }
 
   return (
@@ -111,28 +119,37 @@ export default function CreateNotePage() {
       </div>
       <div className="mt-4.5 flex flex-wrap gap-2.5 border-t border-[#eee] pt-4">
         <button
-          className="rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-white hover:bg-[#111] disabled:cursor-not-allowed"
+          className="cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-white enabled:hover:bg-[#111] disabled:cursor-not-allowed disabled:opacity-50"
           type="submit"
-          disabled={!isValid}
+          disabled={!isValid || createMutation.isPending}
         >
-          Add note
+          {createMutation.isPending ? "Creating..." : "Add note"}
         </button>
         <button
-          className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.5 text-[#444] hover:border-[#aaa] hover:bg-[#f1f1f1]"
+          className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.5 text-[#444] enabled:hover:border-[#aaa] enabled:hover:bg-[#f1f1f1] disabled:cursor-not-allowed disabled:opacity-50"
           type="button"
-          onClick={() => reset()}
+          disabled={createMutation.isPending}
+          onClick={() => {
+            reset()
+            createMutation.reset()
+          }}
         >
           Clear
         </button>
         <button
-          className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.5 text-[#444] hover:border-[#aaa] hover:bg-[#f1f1f1]"
+          className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.5 text-[#444] enabled:hover:border-[#aaa] enabled:hover:bg-[#f1f1f1] disabled:cursor-not-allowed disabled:opacity-50"
           type="button"
+          disabled={createMutation.isPending}
           onClick={() => navigate(-1)}
         >
           Cancel
         </button>
       </div>
-      {error && <p>{error}</p>}
+      {createMutation.error && (
+        <p className="mt-2.5 text-[13px] text-[#b42318]" role="alert">
+          {createMutation.error.message}
+        </p>
+      )}
     </form>
   )
 }
