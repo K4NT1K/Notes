@@ -5,21 +5,47 @@ export const API_URL = import.meta.env.VITE_API_URL as string | undefined
 
 if (!API_URL) throw new Error("VITE_API_URL is missing")
 
-export const fetchNotes = async (authorId: string | undefined, signal: AbortSignal): Promise<Note[]> => {
+interface NotesResponse {
+  data: NoteDTO[]
+  first: number
+  last: number
+  next: number | null
+  prev: number | null
+  items: number
+  pages: number
+}
+
+export const fetchNotes = async (
+  authorId: string | undefined,
+  signal: AbortSignal,
+  page: number,
+  search: string,
+  sort: "newest" | "oldest"
+) => {
   if (!authorId) throw new Error("Sign in to view notes")
 
-  const params = new URLSearchParams({ _where: JSON.stringify({ authorId: { eq: authorId } }) })
-  const data = await get<NoteDTO[]>(`/notes?${params}`, signal, (status) => `Failed to fetch notes: ${status}`)
-  return data.map(mapNoteFromDTO)
+  const where = {
+    authorId: { eq: authorId },
+    ...(search ? { title: { contains: search } } : {}),
+  }
+  const params = new URLSearchParams({ _where: JSON.stringify(where) })
+  params.set("_page", page.toString())
+  params.set("_per_page", "2")
+  params.set("_sort", sort === "newest" ? "-createdAt,id" : "createdAt,id")
+  const body = await get<NotesResponse>(`/notes?${params}`, signal, (status) => `Failed to fetch notes: ${status}`)
+  return {
+    ...body,
+    data: body.data.map(mapNoteFromDTO),
+  }
 }
 
 export const fetchNote = async (id: string | undefined, signal: AbortSignal): Promise<Note> => {
   if (!id) throw new Error("Note ID is missing")
 
-  const data = await get<NoteDTO>(`/notes/${id}`, signal, (status) =>
+  const body = await get<NoteDTO>(`/notes/${id}`, signal, (status) =>
     status === 404 ? "Note not found" : `Could not load note: ${status}`
   )
-  return mapNoteFromDTO(data)
+  return mapNoteFromDTO(body)
 }
 
 async function get<T>(

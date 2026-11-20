@@ -83,22 +83,17 @@ export function useNoteMutation(authorId: string | undefined) {
       const detailKey = ["note", id] as const
 
       await Promise.all([
-        queryClient.cancelQueries({ queryKey: listKey, exact: true }),
+        queryClient.cancelQueries({ queryKey: listKey }),
         queryClient.cancelQueries({ queryKey: detailKey, exact: true }),
       ])
 
       if (change.kind === "delete") {
-        queryClient.setQueryData<Note[]>(listKey, (notes) => notes?.filter((note) => note.id !== change.id))
         queryClient.setQueryData<Note | null>(detailKey, (note) => (note === undefined ? undefined : null))
       } else if (saved) {
-        queryClient.setQueryData<Note[]>(
-          listKey,
-          (notes) => notes && applyNoteChanges(notes, [{ kind: "edit", note: saved }])
-        )
         queryClient.setQueryData(detailKey, saved)
       }
 
-      await queryClient.invalidateQueries({ queryKey: listKey, exact: true })
+      await queryClient.invalidateQueries({ queryKey: listKey })
     },
   })
 }

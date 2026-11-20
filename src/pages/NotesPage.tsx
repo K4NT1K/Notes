@@ -4,7 +4,7 @@ import NoteFilterForm from "../components/NoteFilterForm.tsx"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
 import { Link } from "react-router"
 import { useState } from "react"
-import { useQuery } from "@tanstack/react-query"
+import { useInfiniteQuery } from "@tanstack/react-query"
 import { applyNoteChanges, notesKey, useNoteMutation, usePendingNoteChanges } from "../hooks/useNoteMutation.ts"
 
 export default function NotesPage() {
@@ -14,18 +14,19 @@ export default function NotesPage() {
   const [search, setSearch] = useState("")
   const [showHidden, setShowHidden] = useState(true)
   const [sort, setSort] = useState<"newest" | "oldest">("newest")
-  const notesQuery = useQuery({
-    queryKey: notesKey(userId),
-    queryFn: ({ signal }) => fetchNotes(userId, signal),
-    enabled: Boolean(userId),
-    staleTime: 30_000,
+  const titleFilter = search.trim().toLowerCase()
+  const notesQuery = useInfiniteQuery({
+    queryKey: [...notesKey(userId), titleFilter, sort],
+    queryFn: ({ signal, pageParam }) => fetchNotes(userId, signal, pageParam, titleFilter, sort),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => lastPage.next,
   })
 
   const pendingChanges = usePendingNoteChanges(userId)
   const deleteMutation = useNoteMutation(userId)
-  const allNotes = applyNoteChanges(notesQuery.data ?? [], pendingChanges)
+  const loadedNotes = notesQuery.data?.pages.flatMap((page) => page.data) ?? []
+  const allNotes = applyNoteChanges(loadedNotes, pendingChanges)
   const allTags = [...new Set([...allNotes.flatMap((note) => note.tags), ...selectedTags])]
-  const titleFilter = search.trim().toLowerCase()
   const tagFilter = new Set(selectedTags.map((tag) => tag.toLowerCase()))
   const notes = allNotes
     .filter(
@@ -66,7 +67,15 @@ export default function NotesPage() {
         </Link>
       </div>
       {notesQuery.isLoading && <p>Loading notes...</p>}
-      {notesQuery.isFetching && !notesQuery.isLoading && <p>Updating notes...</p>}
+      {notesQuery.isFetching && !notesQuery.isLoading && (
+        <p className="mb-2 flex items-center gap-2 text-[13px] text-[#111]">
+          <span
+            aria-hidden="true"
+            className="size-3.5 shrink-0 rounded-full border-2 border-[#ccd6e3] border-t-[#111] motion-safe:animate-spin"
+          />
+          Updating notes...
+        </p>
+      )}
       {notesQuery.error && <p>Error loading notes: {notesQuery.error.message}</p>}
       {deleteMutation.error && <p role="alert">{deleteMutation.error.message}</p>}
       {notesQuery.isSuccess && notes.length === 0 && <p>No notes found.</p>}
@@ -80,6 +89,16 @@ export default function NotesPage() {
           deleteDisabled={deleteMutation.isPending}
         />
       ))}
+
+      {notesQuery.hasNextPage && (
+        <button
+          className="mt-4.5 cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-white enabled:hover:bg-[#111] disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={() => notesQuery.fetchNextPage()}
+          disabled={!notesQuery.hasNextPage || notesQuery.isFetchingNextPage}
+        >
+          {notesQuery.isFetchingNextPage ? "Loading..." : notesQuery.hasNextPage ? "Load more" : "No more notes"}
+        </button>
+      )}
     </div>
   )
 }
