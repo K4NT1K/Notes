@@ -1,7 +1,6 @@
 import { Link, useParams } from "react-router"
-import type { Note, NoteDTO } from "../types.ts"
-import { API_URL } from "../config.ts"
-import { mapNoteFromDTO } from "../utils.ts"
+import type { Note } from "../types.ts"
+import { fetchNote } from "../api.ts"
 import { localeRu } from "../config.ts"
 import { useQuery } from "@tanstack/react-query"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
@@ -20,15 +19,8 @@ export default function NotePage() {
     data: savedNote,
   } = useQuery<Note | null, Error>({
     queryKey: ["note", id],
-    queryFn: ({ signal }) =>
-      fetch(`${API_URL}/notes/${id}`, { signal })
-        .then((res) => {
-          if (!res.ok) {
-            throw new Error(res.status === 404 ? "Note not found" : `Could not load note: ${res.status}`)
-          }
-          return res.json()
-        })
-        .then((data: NoteDTO) => mapNoteFromDTO(data)),
+    queryFn: ({ signal }) => fetchNote(id, signal),
+    enabled: !!id,
     staleTime: 5 * 60 * 1000,
   })
   const note = pendingChange?.kind === "edit" ? pendingChange.note : savedNote

@@ -1,23 +1,11 @@
-import type { Note, NoteDTO } from "../types"
+import { fetchNotes } from "../api.ts"
 import NoteCard from "../components/NoteCard.tsx"
-import { mapNoteFromDTO } from "../utils.ts"
-import { API_URL } from "../config.ts"
 import NoteFilterForm from "../components/NoteFilterForm.tsx"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
 import { Link } from "react-router"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { applyNoteChanges, notesKey, useNoteMutation, usePendingNoteChanges } from "../hooks/useNoteMutation.ts"
-
-async function fetchNotes(authorId: string | undefined, signal: AbortSignal): Promise<Note[]> {
-  if (!authorId) throw new Error("Sign in to view notes")
-
-  const params = new URLSearchParams({ _where: JSON.stringify({ authorId: { eq: authorId } }) })
-  const res = await fetch(`${API_URL}/notes?${params}`, { signal })
-  if (!res.ok) throw new Error(`Failed to fetch notes: ${res.status}`)
-  const data: NoteDTO[] = await res.json()
-  return data.map(mapNoteFromDTO)
-}
 
 export default function NotesPage() {
   const { user } = useAuthContext()
