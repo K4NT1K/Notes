@@ -1,6 +1,9 @@
-import { API_URL } from "./config.ts"
 import type { Note, NoteDTO } from "./types.ts"
 import { mapNoteFromDTO } from "./utils.ts"
+
+export const API_URL = import.meta.env.VITE_API_URL as string | undefined
+
+if (!API_URL) throw new Error("VITE_API_URL is missing")
 
 export const fetchNotes = async (authorId: string | undefined, signal: AbortSignal): Promise<Note[]> => {
   if (!authorId) throw new Error("Sign in to view notes")

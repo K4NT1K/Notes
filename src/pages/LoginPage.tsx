@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form"
 import { useState } from "react"
-import { API_URL } from "../config.ts"
+import { API_URL } from "../api.ts"
 import { Link, Navigate, useNavigate } from "react-router"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
 

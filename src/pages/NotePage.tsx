@@ -1,7 +1,6 @@
 import { Link, useParams } from "react-router"
 import type { Note } from "../types.ts"
 import { fetchNote } from "../api.ts"
-import { localeRu } from "../config.ts"
 import { useQuery } from "@tanstack/react-query"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
 import { usePendingNoteChanges } from "../hooks/useNoteMutation.ts"
@@ -73,7 +72,7 @@ export default function NotePage() {
           </span>
         </div>
 
-        <p className="mt-0 mr-0 mb-2.5 ml-0 text-[12px] text-[#777]">{note.createdAt.toLocaleString(localeRu)}</p>
+        <p className="mt-0 mr-0 mb-2.5 ml-0 text-[12px] text-[#777]">{note.createdAt.toLocaleString("ru-RU")}</p>
 
         <p className="mt-0 mr-0 mb-4 ml-0 whitespace-pre-wrap">{note.content}</p>
 

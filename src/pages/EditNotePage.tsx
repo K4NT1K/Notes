@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router"
 import { useForm, type SubmitHandler } from "react-hook-form"
 import type { Note, NoteDTO } from "../types.ts"
-import { API_URL } from "../config.ts"
+import { API_URL } from "../api.ts"
 import { mapNoteFromDTO } from "../utils.ts"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
 import { useQuery } from "@tanstack/react-query"

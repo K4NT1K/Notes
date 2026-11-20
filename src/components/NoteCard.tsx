@@ -1,6 +1,5 @@
 import type { Note } from "../types.ts"
 import { Link } from "react-router"
-import { localeRu } from "../config.ts"
 
 interface Props {
   note: Note
@@ -20,7 +19,7 @@ export default function NoteCard({ note, onDelete, pending = false, deleteDisabl
           {note.hidden ? "Hidden" : "Visible"}
         </p>
       </div>
-      <p className="mt-0 mr-0 mb-2.5 ml-0 text-[12px] text-[#777]">{note.createdAt.toLocaleString(localeRu)}</p>
+      <p className="mt-0 mr-0 mb-2.5 ml-0 text-[12px] text-[#777]">{note.createdAt.toLocaleString("ru-RU")}</p>
     </>
   )
 

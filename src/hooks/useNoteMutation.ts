@@ -1,5 +1,5 @@
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query"
-import { API_URL } from "../config.ts"
+import { API_URL } from "../api.ts"
 import type { Note, NoteDTO } from "../types.ts"
 import { mapNoteFromDTO, mapNoteToDTO } from "../utils.ts"
 
