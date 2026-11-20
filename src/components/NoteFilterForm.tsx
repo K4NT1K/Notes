@@ -1,48 +1,26 @@
-import { useState } from "react"
-import type { NoteQuery } from "../types"
-
 interface Props {
-  onFilterChange: (filter: string, fn: (query: NoteQuery) => void) => void
+  search: string
+  onSearchChange: (search: string) => void
+  showHidden: boolean
+  onShowHiddenChange: (showHidden: boolean) => void
+  sort: "newest" | "oldest"
+  onSortChange: (sort: "newest" | "oldest") => void
   allTags: string[]
   selectedTags: string[]
   onTagsChange: (tags: string[]) => void
 }
 
-export default function NoteFilterForm({ onFilterChange, onTagsChange, selectedTags, allTags }: Props) {
-  const [search, setSearch] = useState("")
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value)
-    const value = e.target.value.trim()
-    onFilterChange("search", (query) => {
-      if (value) {
-        query.where.title = { contains: value }
-      }
-    })
-  }
-
-  const [showHidden, setShowHidden] = useState(true)
-  const handleShowHiddenChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setShowHidden(e.target.checked)
-    if (!e.target.checked) {
-      onFilterChange("showHidden", (query) => {
-        query.where.hidden = { eq: false }
-      })
-    } else {
-      onFilterChange("showHidden", (query) => {
-        delete query.where.hidden
-      })
-    }
-  }
-
-  const [sort, setSort] = useState<"newest" | "oldest">("newest")
-  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value as "newest" | "oldest"
-    setSort(value)
-    onFilterChange("sort", (query) => {
-      query.sort = value === "newest" ? "-createdAt" : "createdAt"
-    })
-  }
-
+export default function NoteFilterForm({
+  search,
+  onSearchChange,
+  showHidden,
+  onShowHiddenChange,
+  sort,
+  onSortChange,
+  onTagsChange,
+  selectedTags,
+  allTags,
+}: Props) {
   const handleTagChange = (tag: string, checked: boolean) => {
     const next = checked ? [...selectedTags, tag] : selectedTags.filter((t) => t !== tag)
     onTagsChange(next)
@@ -57,19 +35,19 @@ export default function NoteFilterForm({ onFilterChange, onTagsChange, selectedT
           type="text"
           placeholder="Search by title..."
           value={search}
-          onChange={handleSearchChange}
+          onChange={(e) => onSearchChange(e.target.value)}
         />
       </div>
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
         <label className="flex items-center gap-1.5 text-[13px] text-[#666]">
-          <input type="checkbox" checked={showHidden} onChange={handleShowHiddenChange} />
+          <input type="checkbox" checked={showHidden} onChange={(e) => onShowHiddenChange(e.target.checked)} />
           Show hidden
         </label>
         <label className="flex items-center gap-1.5 text-[13px] text-[#666]">
           <select
             className="rounded-[5px] border border-[#ddd] bg-white px-1.5 py-1 text-[#333]"
             value={sort}
-            onChange={handleSortChange}
+            onChange={(e) => onSortChange(e.target.value === "oldest" ? "oldest" : "newest")}
           >
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>

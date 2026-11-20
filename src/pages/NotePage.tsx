@@ -4,15 +4,21 @@ import { API_URL } from "../config.ts"
 import { mapNoteFromDTO } from "../utils.ts"
 import { localeRu } from "../config.ts"
 import { useQuery } from "@tanstack/react-query"
+import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { usePendingNoteChanges } from "../hooks/useNoteMutation.ts"
 
 export default function NotePage() {
   const { id } = useParams<{ id: string }>()
+  const { user } = useAuthContext()
+  const pendingChange = usePendingNoteChanges(user?.id).findLast((change) =>
+    change.kind === "delete" ? change.id === id : change.kind === "edit" && change.note.id === id
+  )
 
   const {
     isLoading,
     error,
-    data: note,
-  } = useQuery<Note, Error>({
+    data: savedNote,
+  } = useQuery<Note | null, Error>({
     queryKey: ["note", id],
     queryFn: ({ signal }) =>
       fetch(`${API_URL}/notes/${id}`, { signal })
@@ -25,12 +31,21 @@ export default function NotePage() {
         .then((data: NoteDTO) => mapNoteFromDTO(data)),
     staleTime: 5 * 60 * 1000,
   })
+  const note = pendingChange?.kind === "edit" ? pendingChange.note : savedNote
 
-  if (isLoading) {
+  if (pendingChange?.kind === "delete") {
+    return (
+      <p className="text-center" role="status">
+        Deleting note...
+      </p>
+    )
+  }
+
+  if (isLoading && !note) {
     return <div className={"flex h-full w-full items-center justify-center text-[2vh] text-[#666]"}>Loading...</div>
   }
 
-  if (error) {
+  if (error && !note) {
     return (
       <main className={"flex h-full w-full flex-col items-center justify-center text-[2vh]"}>
         <div className={"text-red-500"}>{error.message}</div>
@@ -49,6 +64,11 @@ export default function NotePage() {
 
   return (
     <main className="mx-auto max-w-150 px-5 pt-0 pb-7.5">
+      {pendingChange?.kind === "edit" && (
+        <p className="mb-2 text-[12px] text-[#666]" role="status">
+          Saving...
+        </p>
+      )}
       <article
         className={`mb-3 rounded-[7px] border p-4.5 wrap-anywhere ${note.hidden ? "border-[#d2d2d2] bg-[#f2f2f2] text-[#666]" : "border-[#e1e1e1] bg-white"}`}
       >
@@ -84,12 +104,14 @@ export default function NotePage() {
         >
           Return
         </Link>
-        <Link
-          className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-[12px] text-white no-underline hover:bg-[#111]"
-          to={`/notes/${note.id}/edit`}
-        >
-          Edit
-        </Link>
+        {!pendingChange && (
+          <Link
+            className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-[12px] text-white no-underline hover:bg-[#111]"
+            to={`/notes/${note.id}/edit`}
+          >
+            Edit
+          </Link>
+        )}
       </div>
     </main>
   )

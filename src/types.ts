@@ -18,13 +18,6 @@ export interface NoteDTO {
   tags: string
 }
 
-export interface NoteQuery {
-  where: Record<string, unknown>
-  sort?: string
-}
-
-export type NoteFilter = Record<string, (params: NoteQuery) => void>
-
 export interface User {
   id: string
   email: string

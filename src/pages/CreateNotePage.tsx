@@ -1,9 +1,8 @@
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { useNavigate } from "react-router"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { API_URL } from "../config.ts"
-import { mapNoteToDTO } from "../utils.ts"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { useNoteMutation } from "../hooks/useNoteMutation.ts"
+import NoteCard from "../components/NoteCard.tsx"
 
 type CreateNoteFormValues = {
   title: string
@@ -15,7 +14,7 @@ type CreateNoteFormValues = {
 export default function CreateNotePage() {
   const { user } = useAuthContext()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
+  const createMutation = useNoteMutation(user?.id)
 
   const {
     register,
@@ -26,48 +25,30 @@ export default function CreateNotePage() {
     mode: "onChange",
   })
 
-  const createMutation = useMutation({
-    mutationFn: async (values: CreateNoteFormValues) => {
-      if (!user) {
-        throw new Error("Sign in to create a note")
-      }
-
-      const authorId = user.id
-      const tags = values.tags
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter(Boolean)
-      const note = mapNoteToDTO({
-        authorId,
-        title: values.title.trim(),
-        content: values.content.trim(),
-        createdAt: new Date(),
-        hidden: values.hidden,
-        tags,
-      })
-
-      const res = await fetch(`${API_URL}/notes`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(note),
-      })
-
-      if (!res.ok) {
-        throw new Error(`Could not create note (${res.status})`)
-      }
-
-      return authorId
-    },
-    onSuccess: (authorId) => queryClient.invalidateQueries({ queryKey: ["notes", authorId] }),
-  })
-
   const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (values) => {
-    if (createMutation.isPending) return
+    if (!user || createMutation.isPending) return
 
-    createMutation.mutate(values, {
-      onSuccess: () => navigate("/notes"),
-    })
+    createMutation.mutate(
+      {
+        kind: "create",
+        note: {
+          id: `pending:${crypto.randomUUID()}`,
+          authorId: user.id,
+          title: values.title.trim(),
+          content: values.content.trim(),
+          createdAt: new Date(),
+          hidden: values.hidden,
+          tags: values.tags
+            .split(",")
+            .map((tag) => tag.trim())
+            .filter(Boolean),
+        },
+      },
+      { onSuccess: () => navigate("/notes") }
+    )
   }
+
+  const pendingChange = createMutation.isPending ? createMutation.variables : undefined
 
   return (
     <form
@@ -145,6 +126,7 @@ export default function CreateNotePage() {
           Cancel
         </button>
       </div>
+      {pendingChange?.kind === "create" && <NoteCard note={pendingChange.note} pending />}
       {createMutation.error && (
         <p className="mt-2.5 text-[13px] text-[#b42318]" role="alert">
           {createMutation.error.message}

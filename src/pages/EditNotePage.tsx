@@ -1,11 +1,13 @@
 import { useNavigate, useParams } from "react-router"
-import { useForm } from "react-hook-form"
+import { useForm, type SubmitHandler } from "react-hook-form"
 import type { Note, NoteDTO } from "../types.ts"
 import { API_URL } from "../config.ts"
 import { mapNoteFromDTO } from "../utils.ts"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { useEffect, useRef } from "react"
+import { useNoteMutation } from "../hooks/useNoteMutation.ts"
+import NoteCard from "../components/NoteCard.tsx"
 
 type EditNoteFormValues = {
   title: string
@@ -32,9 +34,13 @@ export default function EditNotePage() {
   const { user } = useAuthContext()
   const ref = useRef<string | null>(null)
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
+  const editMutation = useNoteMutation(user?.id)
 
-  const { isLoading, error, data: note } = useQuery<Note>({
+  const {
+    isLoading,
+    error,
+    data: note,
+  } = useQuery<Note | null>({
     queryKey: ["note", id],
     queryFn: ({ signal }) => fetchNote(id, signal),
     enabled: Boolean(id),
@@ -79,46 +85,27 @@ export default function EditNotePage() {
     ref.current = note.id
   }, [note, reset, id, user])
 
-  const editMutation = useMutation({
-    mutationFn: async (values: EditNoteFormValues): Promise<Note> => {
-      if (!id) {
-        throw new Error("Note ID is missing")
-      }
+  const handleFormSubmit: SubmitHandler<EditNoteFormValues> = (values) => {
+    if (!note || note.id !== id || note.authorId !== user?.id || editMutation.isPending) return
 
-      const tags = values.tags
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter((tag) => !!tag)
-
-      const res = await fetch(`${API_URL}/notes/${id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+    editMutation.mutate(
+      {
+        kind: "edit",
+        note: {
+          ...note,
           title: values.title.trim(),
           content: values.content,
           hidden: values.hidden,
-          tags: tags.length > 0 ? `,${tags.join(",")},` : "",
-        }),
-      })
-
-      if (!res.ok) {
-        throw new Error(`Failed to update note: ${res.status}`)
-      }
-
-      const data: NoteDTO = await res.json()
-      return mapNoteFromDTO(data)
-    },
-
-    onSuccess: async (note) => {
-      queryClient.setQueryData(["note", note.id], note )
-
-      await queryClient.invalidateQueries({ queryKey: ["notes", note.authorId] })
-
-      navigate("/notes")
-    },
-  })
+          tags: values.tags
+            .split(",")
+            .map((tag) => tag.trim())
+            .filter(Boolean),
+        },
+      },
+      { onSuccess: () => navigate("/notes") }
+    )
+  }
+  const pendingChange = editMutation.isPending ? editMutation.variables : undefined
 
   if (isLoading) {
     return <p className="text-center">Loading...</p>
@@ -139,7 +126,7 @@ export default function EditNotePage() {
   return (
     <form
       className="mx-auto mt-0 mb-7.5 box-border w-[calc(100%-40px)] max-w-140 rounded-[7px] border border-[#e1e1e1] bg-white p-4.5"
-      onSubmit={handleSubmit((values) => editMutation.mutate(values))}
+      onSubmit={handleSubmit(handleFormSubmit)}
     >
       <div className="mb-2.5">
         <input
@@ -184,9 +171,8 @@ export default function EditNotePage() {
           Hidden
         </label>
       </div>
-      {editMutation.error && (
-        <p className="text-red-500">{editMutation.error.message}</p>
-      )}
+      {pendingChange?.kind === "edit" && pendingChange.note.id === id && <NoteCard note={pendingChange.note} pending />}
+      {editMutation.error && <p className="text-red-500">{editMutation.error.message}</p>}
       <div className="mt-4.5 flex flex-wrap gap-2.5 border-t border-[#111] pt-4">
         <button
           className="cursor-pointer rounded-[5px] border px-3.5 py-1.5 text-black hover:bg-[#eee] disabled:border-[#a0a0a0] disabled:bg-[#a0a0a0]"
