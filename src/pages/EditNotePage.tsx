@@ -3,7 +3,7 @@ import { useForm, type SubmitHandler } from "react-hook-form"
 import type { Note, NoteDTO } from "../types.ts"
 import { API_URL } from "../api.ts"
 import { mapNoteFromDTO } from "../utils.ts"
-import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { useAuthStore } from "../stores/auth.state.ts"
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useRef } from "react"
 import { useNoteMutation } from "../hooks/useNoteMutation.ts"
@@ -31,7 +31,7 @@ async function fetchNote(id: string | undefined, signal: AbortSignal): Promise<N
 
 export default function EditNotePage() {
   const { id } = useParams<{ id: string }>()
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const ref = useRef<string | null>(null)
   const navigate = useNavigate()
   const editMutation = useNoteMutation(user?.id)

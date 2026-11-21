@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form"
 import { useState } from "react"
 import { API_URL } from "../api.ts"
 import { Link, Navigate, useNavigate } from "react-router"
-import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { useAuthStore } from "../stores/auth.state.ts"
 
 type LoginFormValues = {
   email: string
@@ -11,7 +11,7 @@ type LoginFormValues = {
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { user, setUser } = useAuthContext()
+  const { user, login } = useAuthStore()
   const [error, setError] = useState<string | null>(null)
 
   const {
@@ -35,7 +35,7 @@ export default function LoginPage() {
       .then((res) => res.json())
       .then(([user]) => {
         if (user) {
-          setUser(user)
+          login(user)
           navigate("/notes")
         } else {
           setError("user was not found")

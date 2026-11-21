@@ -2,12 +2,12 @@ import { Link, useParams } from "react-router"
 import type { Note } from "../types.ts"
 import { fetchNote } from "../api.ts"
 import { useQuery } from "@tanstack/react-query"
-import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { useAuthStore } from "../stores/auth.state.ts"
 import { usePendingNoteChanges } from "../hooks/useNoteMutation.ts"
 
 export default function NotePage() {
   const { id } = useParams<{ id: string }>()
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const pendingChange = usePendingNoteChanges(user?.id).findLast((change) =>
     change.kind === "delete" ? change.id === id : change.kind === "edit" && change.note.id === id
   )

@@ -1,14 +1,14 @@
 import { fetchNotes } from "../api.ts"
 import NoteCard from "../components/NoteCard.tsx"
 import NoteFilterForm from "../components/NoteFilterForm.tsx"
-import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { useAuthStore } from "../stores/auth.state.ts"
 import { Link } from "react-router"
 import { useState } from "react"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { applyNoteChanges, notesKey, useNoteMutation, usePendingNoteChanges } from "../hooks/useNoteMutation.ts"
 
 export default function NotesPage() {
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const userId = user?.id
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [search, setSearch] = useState("")

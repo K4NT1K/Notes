@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form"
 import { useState } from "react"
 import { API_URL } from "../api.ts"
 import { useNavigate } from "react-router"
-import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { useAuthStore } from "../stores/auth.state.ts"
 
 type RegisterFormValues = {
   email: string
@@ -11,7 +11,7 @@ type RegisterFormValues = {
 
 export default function RegisterPage() {
   const navigate = useNavigate()
-  const { setUser } = useAuthContext()
+  const { login } = useAuthStore()
   const [error, setError] = useState<string | null>(null)
 
   const {
@@ -66,7 +66,7 @@ export default function RegisterPage() {
       })
       .then((user) => {
         if (user) {
-          setUser(user)
+          login(user)
           navigate("/notes")
         } else {
           setError("unexpected error occurred")

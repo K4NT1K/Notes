@@ -1,8 +1,8 @@
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthStore } from "../stores/auth.state.ts"
 import { Link, Navigate, Outlet } from "react-router"
 
 export default function Layout() {
-  const { user, setUser } = useAuthContext()
+  const { user, logout } = useAuthStore()
 
   if (!user) {
     return <Navigate to="/login" />
@@ -18,7 +18,7 @@ export default function Layout() {
           <button
             className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3 py-1.5 text-[#444] hover:border-[#b42318] hover:bg-[#b42318] hover:text-white hover:transition-all hover:duration-200 hover:ease-[ease]"
             type="button"
-            onClick={() => setUser(null)}
+            onClick={() => logout()}
           >
             Logout
           </button>

@@ -1,6 +1,6 @@
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { useNavigate } from "react-router"
-import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { useAuthStore } from "../stores/auth.state.ts"
 import { useNoteMutation } from "../hooks/useNoteMutation.ts"
 import NoteCard from "../components/NoteCard.tsx"
 
@@ -12,7 +12,7 @@ type CreateNoteFormValues = {
 }
 
 export default function CreateNotePage() {
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const navigate = useNavigate()
   const createMutation = useNoteMutation(user?.id)
 
