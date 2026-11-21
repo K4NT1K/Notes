@@ -47,7 +47,7 @@ export default function NotePage() {
     )
   }
 
-  if (!note) {
+  if (!note || !user || note.authorId !== user.id) {
     return (
       <main className={"flex h-full w-full items-center justify-center text-[2vh] text-[#666]"}>Note not found</main>
     )
