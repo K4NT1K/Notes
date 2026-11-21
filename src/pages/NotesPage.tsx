@@ -1,128 +1,104 @@
-import type { Note, NoteDTO, NoteFilter, NoteQuery } from "../types"
-import { useEffect, useState } from "react"
+import { fetchNotes } from "../api.ts"
 import NoteCard from "../components/NoteCard.tsx"
-import { mapNoteFromDTO } from "../utils.ts"
-import { API_URL } from "../config.ts"
 import NoteFilterForm from "../components/NoteFilterForm.tsx"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
 import { Link } from "react-router"
+import { useState } from "react"
+import { useInfiniteQuery } from "@tanstack/react-query"
+import { applyNoteChanges, notesKey, useNoteMutation, usePendingNoteChanges } from "../hooks/useNoteMutation.ts"
 
 export default function NotesPage() {
   const { user } = useAuthContext()
-  const [notes, setNotes] = useState<Note[]>([])
-  const [allTags, setAllTags] = useState<string[]>([])
+  const userId = user?.id
   const [selectedTags, setSelectedTags] = useState<string[]>([])
-  const [filters, setFilters] = useState<NoteFilter>({
-    sort: (query) => query.sort = "-createdAt",
-    authorId: (query) => query.where.authorId = { eq: user!.id }, 
+  const [search, setSearch] = useState("")
+  const [showHidden, setShowHidden] = useState(true)
+  const [sort, setSort] = useState<"newest" | "oldest">("newest")
+  const titleFilter = search.trim().toLowerCase()
+  const notesQuery = useInfiniteQuery({
+    queryKey: [...notesKey(userId), titleFilter, sort],
+    queryFn: ({ signal, pageParam }) => fetchNotes(userId, signal, pageParam, titleFilter, sort),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => lastPage.next,
   })
 
-  const buildQueryString = (filters: NoteFilter, tags: string[]) => {
-    const query: NoteQuery = { where: {} }
-    Object.values(filters).forEach((fn) => fn(query))
-    if (tags.length > 0) {
-      query.where.or = tags.map((tag) => ({ tags: { contains: `,${tag},` } }))
-    }
-    const params = new URLSearchParams()
-    if (Object.keys(query.where).length > 0) {
-      params.set("_where", JSON.stringify(query.where))
-    }
-    if (query.sort) {
-      params.set("_sort", query.sort)
-    }
-    return params.toString() ? `?${params.toString()}` : ""
-  }
-
-  const queryString = buildQueryString(filters, selectedTags)
-
-  const [error, setError] = useState<string | null>(null)
-
-  const applyNotes = (data: NoteDTO[]) => {
-    setNotes(data.map(mapNoteFromDTO))
-  }
-
-  const loadNotes = () => {
-    return fetch(`${API_URL}/notes${queryString}`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to fetch notes: ${res.status}`)
-        return res.json()
-      })
-      .then((data: NoteDTO[]) => {
-        applyNotes(data)
-        setError(null)
-      })
-  }
-
-  const loadAllTags = () => {
-    if (!user) {
-      return Promise.resolve()
-    } else {
-      const params = new URLSearchParams()
-      params.set(
-        "_where",
-        JSON.stringify({
-          authorId: { eq: user.id },
-        }),
-      )
-    return fetch(`${API_URL}/notes?${params.toString()}`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to fetch tags: ${res.status}`)
-        return res.json()
-      })
-      .then((data: NoteDTO[]) => {
-        setAllTags([...new Set(data.flatMap((note) => mapNoteFromDTO(note).tags))])
-      })
-    }
-  }
-
-  useEffect(() => {
-    loadAllTags().catch((err) => {
-      console.error(err)
-      setError("Could not load tags")
-    })
-  }, [])
-
-  useEffect(() => {
-    loadNotes().catch((err) => {
-      console.error(err)
-      setError("Could not load notes")
-    })
-  }, [queryString])
+  const pendingChanges = usePendingNoteChanges(userId)
+  const deleteMutation = useNoteMutation(userId)
+  const loadedNotes = notesQuery.data?.pages.flatMap((page) => page.data) ?? []
+  const allNotes = applyNoteChanges(loadedNotes, pendingChanges)
+  const allTags = [...new Set([...allNotes.flatMap((note) => note.tags), ...selectedTags])]
+  const tagFilter = new Set(selectedTags.map((tag) => tag.toLowerCase()))
+  const notes = allNotes
+    .filter(
+      (note) =>
+        (showHidden || !note.hidden) &&
+        note.title.toLowerCase().includes(titleFilter) &&
+        (tagFilter.size === 0 || note.tags.some((tag) => tagFilter.has(tag.toLowerCase())))
+    )
+    .sort((a, b) =>
+      sort === "newest" ? b.createdAt.getTime() - a.createdAt.getTime() : a.createdAt.getTime() - b.createdAt.getTime()
+    )
+  const pendingIds = new Set(pendingChanges.flatMap((change) => (change.kind === "delete" ? [] : [change.note.id])))
 
   const handleDelete = (id: string) => {
-    fetch(`${API_URL}/notes/${id}`, {
-      method: "DELETE",
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to delete note")
-        return Promise.all([loadNotes(), loadAllTags()])
-      })
-      .catch((error) => {
-        console.error("Error deleting note:", error)
-      })
-  }
-
-  const handleFilterChange = (filter: string, fn: (query: NoteQuery) => void) => {
-    setFilters((prev) => ({ ...prev, [filter]: fn }))
+    if (deleteMutation.isPending) return
+    deleteMutation.mutate({ kind: "delete", id })
   }
 
   return (
-    <div className="mx-auto max-w-[600px] px-[20px] pt-0 pb-[30px]">
+    <div className="mx-auto max-w-150 px-5 pt-0 pb-7.5">
       <NoteFilterForm
         allTags={allTags}
         selectedTags={selectedTags}
         onTagsChange={setSelectedTags}
-        onFilterChange={handleFilterChange}
+        search={search}
+        onSearchChange={setSearch}
+        showHidden={showHidden}
+        onShowHiddenChange={setShowHidden}
+        sort={sort}
+        onSortChange={setSort}
       />
-      <div className="mb-[16px] flex justify-end">
-        <Link className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-[12px] text-white no-underline hover:bg-[#111]" to="/notes/create">
+      <div className="mb-4 flex justify-end">
+        <Link
+          className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-2 text-[12px] text-white no-underline hover:bg-[#111]"
+          to="/notes/create"
+        >
           + Create Note
         </Link>
       </div>
+      {notesQuery.isLoading && <p>Loading notes...</p>}
+      {notesQuery.isFetching && !notesQuery.isLoading && (
+        <p className="mb-2 flex items-center gap-2 text-[13px] text-[#111]">
+          <span
+            aria-hidden="true"
+            className="size-3.5 shrink-0 rounded-full border-2 border-[#ccd6e3] border-t-[#111] motion-safe:animate-spin"
+          />
+          Updating notes...
+        </p>
+      )}
+      {notesQuery.error && <p>Error loading notes: {notesQuery.error.message}</p>}
+      {deleteMutation.error && <p role="alert">{deleteMutation.error.message}</p>}
+      {notesQuery.isSuccess && notes.length === 0 && <p>No notes found.</p>}
+
       {notes.map((note) => (
-        <NoteCard key={note.id} note={note} onDelete={handleDelete} />
+        <NoteCard
+          key={note.id}
+          note={note}
+          onDelete={handleDelete}
+          pending={pendingIds.has(note.id)}
+          deleteDisabled={deleteMutation.isPending}
+        />
       ))}
-      {error && <p>{error}</p>}
+
+      {notesQuery.hasNextPage && (
+        <button
+          className="mt-4.5 cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-white enabled:hover:bg-[#111] disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={() => notesQuery.fetchNextPage()}
+          disabled={!notesQuery.hasNextPage || notesQuery.isFetchingNextPage}
+        >
+          {notesQuery.isFetchingNextPage ? "Loading..." : notesQuery.hasNextPage ? "Load more" : "No more notes"}
+        </button>
+      )}
     </div>
   )
 }

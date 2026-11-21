@@ -1,18 +1,39 @@
 import { useForm } from "react-hook-form"
-import { useState } from "react"
-import { API_URL } from "../config.ts"
+import { useMutation } from "@tanstack/react-query"
+import { API_URL } from "../api.ts"
 import { useNavigate } from "react-router"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import type { User } from "../types.ts"
 
 type RegisterFormValues = {
   email: string
   password: string
 }
 
+async function registerUser(values: RegisterFormValues): Promise<User> {
+  const params = new URLSearchParams({ email: values.email })
+  const existing = await fetch(`${API_URL}/users?${params}`)
+  if (!existing.ok) throw new Error("Failed to check if user exists")
+
+  const users: User[] = await existing.json()
+  if (users.length > 0) throw new Error("User already exists")
+
+  const res = await fetch(`${API_URL}/users`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(values),
+  })
+  if (!res.ok) throw new Error("Failed to register user")
+
+  const user: User | null = await res.json()
+  if (!user) throw new Error("Registration did not return a user")
+  return user
+}
+
 export default function RegisterPage() {
   const navigate = useNavigate()
   const { setUser } = useAuthContext()
-  const [error, setError] = useState<string | null>(null)
+  const registration = useMutation({ mutationFn: registerUser, gcTime: 0 })
 
   const {
     register,
@@ -22,94 +43,58 @@ export default function RegisterPage() {
     mode: "onChange",
   })
 
-  const checkIfUserExists = async (email: string): Promise<boolean> => {
-    const params = new URLSearchParams()
-    params.set("email", email)
+  const handleRegister = (values: RegisterFormValues) => {
+    if (registration.isPending) return
 
-    try {
-      const res = await fetch(`${API_URL}/users?${params.toString()}`)
-      if (!res.ok) {
-        throw new Error("Failed to check if user exists")
-      }
-      const users = await res.json()
-      return users.length > 0
-    } catch (error) {
-      console.error("Error checking if user exists:", error)
-      throw error
-    }
-  }
-
-  const handleRegister = async (data: RegisterFormValues) => {
-    setError(null)
-
-    const isExist = await checkIfUserExists(data.email)
-    if (isExist) {
-      setError("User already exists")
-      return
-    }
-
-    fetch(`${API_URL}/users`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+    registration.mutate(values, {
+      onSuccess: (user) => {
+        setUser(user)
+        navigate("/notes")
       },
-      body: JSON.stringify({
-        email: data.email,
-        password: data.password,
-      }),
     })
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error("Failed to register user")
-        }
-        return res.json()
-      })
-      .then((user) => {
-        if (user) {
-          setUser(user)
-          navigate("/notes")
-        } else {
-          setError("unexpected error occurred")
-        }
-      })
   }
 
   return (
-    <main className="mx-auto my-[60px] max-w-[440px] px-[20px] py-0">
-      <h1 className="mt-0 mr-0 mb-[20px] ml-0 text-[32px] font-bold">Register</h1>
-      <form className="rounded-[7px] border border-[#e1e1e1] bg-white p-[20px]" onSubmit={handleSubmit(handleRegister)}>
-        <label className="mb-[6px] block text-[#666]" htmlFor="email">
+    <main className="mx-auto my-15 max-w-110 px-5 py-0">
+      <h1 className="mt-0 mr-0 mb-5 ml-0 text-[32px] font-bold">Register</h1>
+      <form className="rounded-[7px] border border-[#e1e1e1] bg-white p-5" onSubmit={handleSubmit(handleRegister)}>
+        <label className="mb-1.5 block text-[#666]" htmlFor="email">
           Email
         </label>
         <input
-          className="mb-[16px] block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-[10px] py-[9px] focus:border-black focus:[outline:none]"
+          className="mb-4 block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2.25 focus:border-[#888] focus:outline-none"
           id="email"
           type="email"
           placeholder="Email"
           {...register("email", { required: true, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ })}
         />
-        <label className="mb-[6px] block text-[#666]" htmlFor="password">
+        <label className="mb-1.5 block text-[#666]" htmlFor="password">
           Password
         </label>
         <input
-          className="mb-[16px] block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-[10px] py-[9px] focus:border-black focus:[outline:none]"
+          className="mb-4 block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2.25 focus:border-[#888] focus:outline-none"
           id="password"
           type="password"
           placeholder="Password"
           {...register("password", { required: true, minLength: 4 })}
         />
-        {error && <p className="mt-0 mr-0 mb-[12px] ml-0 text-[#b42318]">{error}</p>}
-        <div className="mt-[20px] flex flex-wrap gap-[10px]">
+        {registration.error && (
+          <p className="mt-0 mr-0 mb-3 ml-0 text-[#b42318]" role="alert">
+            {registration.error.message}
+          </p>
+        )}
+        <div className="mt-5 flex flex-wrap gap-2.5">
           <button
-            className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-[12px] text-white no-underline hover:bg-[#111] disabled:cursor-not-allowed disabled:border-[#a0a0a0] disabled:bg-[#a0a0a0]"
+            className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-[12px] text-white no-underline hover:bg-[#111] disabled:cursor-not-allowed disabled:bg-[#a0a0a0]"
             type="submit"
-            disabled={!isValid}
+            disabled={!isValid || registration.isPending}
           >
-            Register
+            {registration.isPending ? "Registering..." : "Register"}
           </button>
           <button
-            className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-[14px] py-[6px] text-[12px] text-[#444] hover:border-[#aaa] hover:bg-[#f1f1f1]"
+            className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.5 text-[12px] text-[#444] enabled:hover:border-[#aaa] enabled:hover:bg-[#f1f1f1] disabled:cursor-not-allowed disabled:opacity-50"
             type="button"
+            disabled={registration.isPending}
             onClick={() => navigate(-1)}
           >
             Cancel

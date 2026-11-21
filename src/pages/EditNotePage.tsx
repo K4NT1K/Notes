@@ -1,10 +1,13 @@
 import { useNavigate, useParams } from "react-router"
-import { useEffect, useState } from "react"
-import { type SubmitHandler, useForm } from "react-hook-form"
+import { useForm, type SubmitHandler } from "react-hook-form"
 import type { Note, NoteDTO } from "../types.ts"
-import { API_URL } from "../config.ts"
+import { API_URL } from "../api.ts"
 import { mapNoteFromDTO } from "../utils.ts"
 import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { useQuery } from "@tanstack/react-query"
+import { useEffect, useRef } from "react"
+import { useNoteMutation } from "../hooks/useNoteMutation.ts"
+import NoteCard from "../components/NoteCard.tsx"
 
 type EditNoteFormValues = {
   title: string
@@ -13,11 +16,35 @@ type EditNoteFormValues = {
   tags: string
 }
 
+async function fetchNote(id: string | undefined, signal: AbortSignal): Promise<Note> {
+  if (!id) {
+    throw new Error("Note ID is missing")
+  }
+
+  const res = await fetch(`${API_URL}/notes/${id}`, { signal })
+  if (!res.ok) {
+    throw new Error(`Failed to fetch note: ${res.status}`)
+  }
+  const data: NoteDTO = await res.json()
+  return mapNoteFromDTO(data)
+}
+
 export default function EditNotePage() {
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const { user } = useAuthContext()
-  const [error, setError] = useState<string | null>(null)
+  const ref = useRef<string | null>(null)
+  const navigate = useNavigate()
+  const editMutation = useNoteMutation(user?.id)
+
+  const {
+    isLoading,
+    error,
+    data: note,
+  } = useQuery<Note | null>({
+    queryKey: ["note", id],
+    queryFn: ({ signal }) => fetchNote(id, signal),
+    enabled: Boolean(id),
+  })
 
   const {
     register,
@@ -35,86 +62,75 @@ export default function EditNotePage() {
   })
 
   useEffect(() => {
-    fetch(`${API_URL}/notes/${id}`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to fetch note: ${res.status}`)
-        return res.json()
-      })
-      .then((data: NoteDTO) => {
-        const note = mapNoteFromDTO(data)
-
-        if (note.authorId !== user!.id) {
-          throw new Error("You cannot edit this note")
-        }
-
-        reset({
-          title: note.title,
-          content: note.content,
-          hidden: note.hidden,
-          tags: note.tags.join(", "),
-        })
-      })
-      .catch((err) => {
-        console.error(err)
-        setError("Could not fetch note")
-      })
-  }, [id, user!.id, reset])
-
-  const handleEditNote = (note: Pick<Note, "title" | "content" | "hidden" | "tags">) => {
-    if (!id) {
-      setError("Note ID is missing")
+    if (!note || !user) {
+      return
+    }
+    if (note.authorId !== user.id) {
+      return
+    }
+    if (id !== note.id) {
+      return
+    }
+    if (ref.current === note.id) {
       return
     }
 
-    setError(null)
+    reset({
+      title: note.title,
+      content: note.content,
+      hidden: note.hidden,
+      tags: note.tags.join(", "),
+    })
 
-    return fetch(`${API_URL}/notes/${id}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
+    ref.current = note.id
+  }, [note, reset, id, user])
+
+  const handleFormSubmit: SubmitHandler<EditNoteFormValues> = (values) => {
+    if (!note || note.id !== id || note.authorId !== user?.id || editMutation.isPending) return
+
+    editMutation.mutate(
+      {
+        kind: "edit",
+        note: {
+          ...note,
+          title: values.title.trim(),
+          content: values.content,
+          hidden: values.hidden,
+          tags: values.tags
+            .split(",")
+            .map((tag) => tag.trim())
+            .filter(Boolean),
+        },
       },
-      body: JSON.stringify({
-        title: note.title,
-        content: note.content,
-        hidden: note.hidden,
-        tags: note.tags.length > 0
-          ? `,${note.tags.join(",")},`
-          : "",
-      }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to create note: ${res.status}`)
-        navigate("/notes")
-      })
-      .then(() => navigate("/notes"))
-      .catch((err) => {
-        console.error(err)
-        setError("Could not create note")
-      })
+      { onSuccess: () => navigate("/notes") }
+    )
+  }
+  const pendingChange = editMutation.isPending ? editMutation.variables : undefined
+
+  if (isLoading) {
+    return <p className="text-center">Loading...</p>
+  }
+  if (error && !note) {
+    return <p className="text-center text-red-500">Error: {error.message}</p>
+  }
+  if (!note) {
+    return <p className="text-center text-red-500">Note not found</p>
+  }
+  if (!user) {
+    return <p className="text-center text-red-500">User not found</p>
+  }
+  if (note.authorId !== user.id) {
+    return <p className="text-center text-black-500">You cannot edit this note</p>
   }
 
-  const handleFormSubmit: SubmitHandler<EditNoteFormValues> = (data) => {
-    handleEditNote({
-      title: data.title.trim(),
-      content: data.content.trim(),
-      hidden: data.hidden,
-      tags: data.tags
-        .split(",")
-        .map((tag: string) => tag.trim())
-        .filter((tag: string) => !!tag),
-    })
-  }
-  
   return (
-    <form className="mx-auto mt-0 mb-[30px] box-border w-[calc(100%_-_40px)] max-w-[560px] rounded-[7px] border border-[#e1e1e1] bg-white p-[18px]" onSubmit={handleSubmit(handleFormSubmit)}>
-      <div className="mb-[10px]">
+    <form
+      className="mx-auto mt-0 mb-7.5 box-border w-[calc(100%-40px)] max-w-140 rounded-[7px] border border-[#e1e1e1] bg-white p-4.5"
+      onSubmit={handleSubmit(handleFormSubmit)}
+    >
+      <div className="mb-2.5">
         <input
-          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-[10px] py-[8px] focus:border-black focus:[outline:none]"
+          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2 focus:border-black focus:outline-none"
           type="text"
           placeholder="Title"
           {...register("title", {
@@ -123,14 +139,18 @@ export default function EditNotePage() {
             },
           })}
         />
-        {errors.title && <p className="mt-[5px] mr-0 mb-0 ml-0 text-[13px] text-[#b42318]">{errors.title.message}</p>}
+        {errors.title && <p className="mt-1.25 mr-0 mb-0 ml-0 text-[13px] text-[#b42318]">{errors.title.message}</p>}
       </div>
-      <div className="mb-[10px]">
-        <textarea className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-[10px] py-[8px] focus:border-black focus:[outline:none] min-h-[70px] resize-y" placeholder="Write something..." {...register("content")} />
+      <div className="mb-2.5">
+        <textarea
+          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2 focus:border-black focus:outline-none min-h-17.5 resize-y"
+          placeholder="Write something..."
+          {...register("content")}
+        />
       </div>
-      <div className="mb-[10px]">
+      <div className="mb-2.5">
         <input
-          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-[10px] py-[8px] focus:border-black focus:[outline:none]"
+          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2 focus:border-black focus:outline-none"
           type="text"
           placeholder="tag1, tag2, tag3"
           {...register("tags", {
@@ -143,30 +163,41 @@ export default function EditNotePage() {
             },
           })}
         />
-        {errors.tags && <p className="mt-[5px] mr-0 mb-0 ml-0 text-[13px] text-[#b42318]">{errors.tags.message}</p>}
+        {errors.tags && <p className="mt-1.25 mr-0 mb-0 ml-0 text-[13px] text-[#b42318]">{errors.tags.message}</p>}
       </div>
-      <div className="mb-[10px]">
-        <label className="flex items-center gap-[6px] text-[13px] text-[#666]">
+      <div className="mb-2.5">
+        <label className="flex items-center gap-1.5 text-[13px] text-[#666]">
           <input type="checkbox" {...register("hidden")} />
           Hidden
         </label>
       </div>
-      <div className="mt-[18px] flex flex-wrap gap-[10px] border-t border-[#eee] pt-[16px]">
-        <button className="cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-[14px] py-[6px] text-white hover:bg-[#111] disabled:cursor-not-allowed disabled:border-[#a0a0a0] disabled:bg-[#a0a0a0]" type="submit" disabled={!isValid}>
-          Save
+      {pendingChange?.kind === "edit" && pendingChange.note.id === id && <NoteCard note={pendingChange.note} pending />}
+      {editMutation.error && <p className="text-red-500">{editMutation.error.message}</p>}
+      <div className="mt-4.5 flex flex-wrap gap-2.5 border-t border-[#111] pt-4">
+        <button
+          className="cursor-pointer rounded-[5px] border px-3.5 py-1.5 text-black hover:bg-[#eee] disabled:border-[#a0a0a0] disabled:bg-[#a0a0a0]"
+          type="submit"
+          disabled={!isValid || editMutation.isPending}
+        >
+          {editMutation.isPending ? "Saving..." : "Save"}
         </button>
         <button
-          className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-[14px] py-[6px] text-[#444] hover:border-[#aaa] hover:bg-[#f1f1f1]"
+          className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.5 text-[#444] enabled:hover:border-[#aaa] enabled:hover:bg-[#f1f1f1] disabled:cursor-not-allowed disabled:opacity-50"
           type="button"
-          onClick={() => reset({title: "", content: "", hidden: false, tags: ""})}
+          onClick={() => reset({ title: "", content: "", hidden: false, tags: "" })}
+          disabled={editMutation.isPending}
         >
           Clear
         </button>
-        <button className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-[14px] py-[6px] text-[#444] hover:border-[#aaa] hover:bg-[#f1f1f1]" type="button" onClick={() => navigate(-1)}>
+        <button
+          className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.5 text-[#444] enabled:hover:border-[#aaa] enabled:hover:bg-[#f1f1f1] disabled:cursor-not-allowed disabled:opacity-50"
+          type="button"
+          onClick={() => navigate(-1)}
+          disabled={editMutation.isPending}
+        >
           Cancel
         </button>
       </div>
-      {error && <p>{error}</p>}
     </form>
   )
 }
