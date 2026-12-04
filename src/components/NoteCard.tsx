@@ -46,12 +46,11 @@ export default function NoteCard({ note, onDelete, pending = false, deleteDisabl
           </Link>
           <button
             type="button"
-            aria-label={`Favorite: ${note.title}`}
             aria-pressed={isFavorite}
-            title={isFavorite ? "Remove from favorites" : "Add to favorites"}
             className={`grid size-8 shrink-0 cursor-pointer place-items-center rounded-[5px] border border-transparent text-lg hover:border-[#ddd] hover:bg-[#f1f1f1] focus-visible:outline-2 focus-visible:outline-offset-2 ${isFavorite ? "text-yellow-400" : "text-[#666]"}`}
             onClick={() => toggleFavorite(note.id)}
           >
+            <span className="sr-only">Favorite: {note.title}</span>
             <span aria-hidden="true">{isFavorite ? "★" : "☆"}</span>
           </button>
         </div>

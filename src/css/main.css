@@ -1,2 +1,4 @@
 @import "tailwindcss";
 @source not "../../db.json";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
