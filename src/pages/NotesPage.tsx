@@ -6,6 +6,7 @@ import { Link } from "react-router"
 import { useState } from "react"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { applyNoteChanges, notesKey, useNoteMutation, usePendingNoteChanges } from "../hooks/useNoteMutation.ts"
+import type { Note } from "../types.ts"
 
 export default function NotesPage() {
   const { user } = useAuthStore()
@@ -40,9 +41,9 @@ export default function NotesPage() {
     )
   const pendingIds = new Set(pendingChanges.flatMap((change) => (change.kind === "delete" ? [] : [change.note.id])))
 
-  const handleDelete = (id: string) => {
+  const handleDelete = ({ id, title }: Note) => {
     if (deleteMutation.isPending) return
-    deleteMutation.mutate({ kind: "delete", id })
+    deleteMutation.mutate({ kind: "delete", id, title })
   }
 
   return (

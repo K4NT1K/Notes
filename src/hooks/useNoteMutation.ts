@@ -1,10 +1,17 @@
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query"
 import { API_URL } from "../api.ts"
 import { useFavoritesStore } from "../stores/favorites.state.ts"
+import { useToastStore } from "../stores/toast.state.ts"
 import type { Note, NoteDTO } from "../types.ts"
 import { mapNoteFromDTO, mapNoteToDTO } from "../utils.ts"
 
-export type NoteChange = { kind: "create" | "edit"; note: Note } | { kind: "delete"; id: string }
+export type NoteChange = { kind: "create" | "edit"; note: Note } | { kind: "delete"; id: string; title: string }
+
+const changeVerbs = {
+  create: { success: "created", attempt: "create" },
+  edit: { success: "updated", attempt: "update" },
+  delete: { success: "deleted", attempt: "delete" },
+}
 
 export const notesKey = (authorId: string | undefined) => ["notes", authorId] as const
 const mutationKey = (authorId: string | undefined) => ["note-change", authorId] as const
@@ -95,7 +102,13 @@ export function useNoteMutation(authorId: string | undefined) {
         queryClient.setQueryData(detailKey, saved)
       }
 
+      const title = change.kind === "delete" ? change.title : (saved?.title ?? change.note.title)
+      useToastStore.getState().showToast(`Note “${title}” ${changeVerbs[change.kind].success}.`, "success")
       await queryClient.invalidateQueries({ queryKey: listKey })
+    },
+    onError: (_error, change) => {
+      const title = change.kind === "delete" ? change.title : change.note.title
+      useToastStore.getState().showToast(`Could not ${changeVerbs[change.kind].attempt} note “${title}”.`, "error")
     },
   })
 }

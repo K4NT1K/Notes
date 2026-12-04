@@ -1,19 +1,24 @@
-import { Link, useParams } from "react-router"
+import { useEffect, useRef } from "react"
+import { Link, useLocation, useParams } from "react-router"
 import type { Note } from "../types.ts"
 import { fetchNote } from "../api.ts"
 import { useQuery } from "@tanstack/react-query"
 import { useAuthStore } from "../stores/auth.state.ts"
+import { useToastStore } from "../stores/toast.state.ts"
 import { usePendingNoteChanges } from "../hooks/useNoteMutation.ts"
 
 export default function NotePage() {
   const { id } = useParams<{ id: string }>()
-  const { user } = useAuthStore()
-  const pendingChange = usePendingNoteChanges(user?.id).findLast((change) =>
+  const { key: visitKey } = useLocation()
+  const notifiedVisit = useRef<string | null>(null)
+  const userId = useAuthStore((state) => state.user?.id)
+  const pendingChange = usePendingNoteChanges(userId).findLast((change) =>
     change.kind === "delete" ? change.id === id : change.kind === "edit" && change.note.id === id
   )
 
   const {
     isLoading,
+    isPending,
     error,
     data: savedNote,
   } = useQuery<Note | null, Error>({
@@ -23,8 +28,22 @@ export default function NotePage() {
     staleTime: 5 * 60 * 1000,
   })
   const note = pendingChange?.kind === "edit" ? pendingChange.note : savedNote
+  const isDeleting = pendingChange?.kind === "delete"
 
-  if (pendingChange?.kind === "delete") {
+  useEffect(() => {
+    if (isPending || isDeleting || notifiedVisit.current === visitKey) return
+    if (savedNote && savedNote.authorId !== userId) return
+
+    notifiedVisit.current = visitKey
+    const showToast = useToastStore.getState().showToast
+    if (savedNote) {
+      showToast(`Note “${savedNote.title}” opened.`)
+    } else {
+      showToast(error?.message ?? "Note not found.", "error")
+    }
+  }, [error, isDeleting, isPending, savedNote, userId, visitKey])
+
+  if (isDeleting) {
     return (
       <p className="text-center" role="status">
         Deleting note...

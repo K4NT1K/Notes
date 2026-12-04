@@ -1,10 +1,11 @@
 import type { Note } from "../types.ts"
 import { Link } from "react-router"
 import { useFavoritesStore } from "../stores/favorites.state.ts"
+import { useToastStore } from "../stores/toast.state.ts"
 
 interface Props {
   note: Note
-  onDelete?: (id: string) => void
+  onDelete?: (note: Note) => void
   pending?: boolean
   deleteDisabled?: boolean
 }
@@ -48,7 +49,11 @@ export default function NoteCard({ note, onDelete, pending = false, deleteDisabl
             type="button"
             aria-pressed={isFavorite}
             className={`grid size-8 shrink-0 cursor-pointer place-items-center rounded-[5px] border border-transparent text-lg hover:border-line-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 ${isFavorite ? "text-favorite" : "text-muted"}`}
-            onClick={() => toggleFavorite(note.id)}
+            onClick={() => {
+              const added = toggleFavorite(note.id)
+              const action = added ? "added to" : "removed from"
+              useToastStore.getState().showToast(`Note “${note.title}” ${action} favorites.`)
+            }}
           >
             <span className="sr-only">Favorite: {note.title}</span>
             <span aria-hidden="true">{isFavorite ? "★" : "☆"}</span>
@@ -78,7 +83,7 @@ export default function NoteCard({ note, onDelete, pending = false, deleteDisabl
               className="inline-block cursor-pointer rounded-[5px] border border-line-strong bg-surface px-3.5 py-1.25 text-ink no-underline enabled:hover:border-danger enabled:hover:bg-danger-soft enabled:hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
               type="button"
               disabled={deleteDisabled}
-              onClick={() => onDelete(note.id)}
+              onClick={() => onDelete(note)}
             >
               Delete
             </button>

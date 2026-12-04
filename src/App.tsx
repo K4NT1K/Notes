@@ -8,6 +8,7 @@ import NotFound from "./pages/NotFound"
 import RegisterPage from "./pages/RegisterPage.tsx"
 import EditNotePage from "./pages/EditNotePage.tsx"
 import NotePage from "./pages/NotePage.tsx"
+import ToastViewport from "./components/ToastViewport.tsx"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
 const queryClient = new QueryClient()
@@ -71,6 +72,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <ToastViewport />
     </QueryClientProvider>
   )
 }
