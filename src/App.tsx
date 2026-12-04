@@ -18,11 +18,11 @@ const router = createBrowserRouter([
     element: (
       <main className="mx-auto my-15 max-w-110 px-5 py-0">
         <h1 className="mt-0 mr-0 mb-5 ml-0 text-[32px] font-bold">Notes</h1>
-        <div className="rounded-[7px] border border-[#e1e1e1] bg-white p-5">
-          <p className="mt-0 mr-0 mb-5 ml-0 text-[16px] text-[#666]">Place for your notes.</p>
+        <div className="rounded-[7px] border border-line bg-surface p-5">
+          <p className="mt-0 mr-0 mb-5 ml-0 text-[16px] text-muted">Place for your notes.</p>
           <div className="flex flex-wrap gap-2.5">
             <Link
-              className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-[12px] text-white no-underline hover:bg-[#111]"
+              className="inline-block cursor-pointer rounded-[5px] border border-action bg-action px-3.5 py-1.5 text-[12px] text-on-action no-underline hover:bg-action-hover"
               to="/notes"
             >
               Notes

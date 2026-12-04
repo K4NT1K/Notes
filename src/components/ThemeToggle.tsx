@@ -8,7 +8,7 @@ export default function ThemeToggle() {
     <button
       type="button"
       aria-pressed={isDark}
-      className="cursor-pointer rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+      className="cursor-pointer rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100 dark:bg-surface-muted dark:text-muted dark:hover:bg-surface-hover"
       onClick={toggleTheme}
     >
       <span className="sr-only">Dark mode</span>

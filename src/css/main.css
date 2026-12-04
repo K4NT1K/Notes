@@ -2,3 +2,53 @@
 @source not "../../db.json";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-page: #fafafa;
+  --color-surface: #fff;
+  --color-surface-muted: #f2f2f2;
+  --color-surface-hover: #f1f1f1;
+  --color-surface-selected: #e5e5e5;
+  --color-ink: #262626;
+  --color-muted: #666;
+  --color-line: #e1e1e1;
+  --color-line-strong: #949494;
+  --color-focus: #666;
+  --color-action: #333;
+  --color-action-hover: #111;
+  --color-on-action: #fff;
+  --color-danger: #b42318;
+  --color-danger-soft: #fff1f0;
+  --color-favorite: #a16207;
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #090909;
+  --color-surface: #141414;
+  --color-surface-muted: #1c1c1c;
+  --color-surface-hover: #252525;
+  --color-surface-selected: #2b2b2b;
+  --color-ink: #eee;
+  --color-muted: #bdbdbd;
+  --color-line: #303030;
+  --color-line-strong: #777;
+  --color-focus: #d0d0d0;
+  --color-action: #dedede;
+  --color-action-hover: #f5f5f5;
+  --color-on-action: #141414;
+  --color-danger: #ff958c;
+  --color-danger-soft: #3e2427;
+  --color-favorite: #facc15;
+}
+
+@layer base {
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}
