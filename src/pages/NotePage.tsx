@@ -27,21 +27,20 @@ export default function NotePage() {
     enabled: !!id,
     staleTime: 5 * 60 * 1000,
   })
-  const note = pendingChange?.kind === "edit" ? pendingChange.note : savedNote
+  const loadedNote = pendingChange?.kind === "edit" ? pendingChange.note : savedNote
+  const note = loadedNote?.authorId === userId ? loadedNote : undefined
   const isDeleting = pendingChange?.kind === "delete"
 
   useEffect(() => {
     if (isPending || isDeleting || notifiedVisit.current === visitKey) return
-    if (savedNote && savedNote.authorId !== userId) return
-
     notifiedVisit.current = visitKey
     const showToast = useToastStore.getState().showToast
-    if (savedNote) {
-      showToast(`Note “${savedNote.title}” opened.`)
+    if (note) {
+      showToast(`Note “${note.title}” opened.`)
     } else {
       showToast(error?.message ?? "Note not found.", "error")
     }
-  }, [error, isDeleting, isPending, savedNote, userId, visitKey])
+  }, [error, isDeleting, isPending, note, visitKey])
 
   if (isDeleting) {
     return (
