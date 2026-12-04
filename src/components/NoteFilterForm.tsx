@@ -27,11 +27,11 @@ export default function NoteFilterForm({
   }
 
   return (
-    <div className="mb-5 rounded-[7px] border border-[#e1e1e1] bg-white p-4.5">
-      <p className="mt-0 mr-0 mb-3.5 ml-0 text-[12px] font-bold tracking-[1px] text-[#666] uppercase">Filters</p>
+    <div className="mb-5 rounded-[7px] border border-line bg-surface p-4.5">
+      <p className="mt-0 mr-0 mb-3.5 ml-0 text-[12px] font-bold tracking-[1px] text-muted uppercase">Filters</p>
       <div className="flex flex-wrap gap-1.5">
         <input
-          className="mb-3.5 box-border w-full rounded-[5px] border bg-white px-2.5 py-2 focus:border-black focus:outline-none"
+          className="mb-3.5 box-border w-full rounded-[5px] border border-line-strong bg-surface px-2.5 py-2 placeholder:text-muted focus:border-focus"
           type="text"
           placeholder="Search by title..."
           value={search}
@@ -39,13 +39,13 @@ export default function NoteFilterForm({
         />
       </div>
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
-        <label className="flex items-center gap-1.5 text-[13px] text-[#666]">
+        <label className="flex items-center gap-1.5 text-[13px] text-muted">
           <input type="checkbox" checked={showHidden} onChange={(e) => onShowHiddenChange(e.target.checked)} />
           Show hidden
         </label>
-        <label className="flex items-center gap-1.5 text-[13px] text-[#666]">
+        <label className="flex items-center gap-1.5 text-[13px] text-muted">
           <select
-            className="rounded-[5px] border border-[#ddd] bg-white px-1.5 py-1 text-[#333]"
+            className="rounded-[5px] border border-line-strong bg-surface px-1.5 py-1 text-ink"
             value={sort}
             onChange={(e) => onSortChange(e.target.value === "oldest" ? "oldest" : "newest")}
           >
@@ -58,7 +58,7 @@ export default function NoteFilterForm({
         {allTags.map((tag) => (
           <label
             key={tag}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-2xl border px-2.5 py-0.5 text-[12px] wrap-anywhere hover:bg-[#f5f5f5] focus-within:outline-offset-2 ${selectedTags.includes(tag) ? "border-[#666] bg-[#ededed] text-[#222]" : "border-[#ddd] text-[#666]"}`}
+            className={`flex cursor-pointer items-center gap-1.5 rounded-2xl border px-2.5 py-0.5 text-[12px] wrap-anywhere hover:bg-surface-hover focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${selectedTags.includes(tag) ? "border-focus bg-surface-selected text-ink" : "border-line-strong text-muted"}`}
           >
             <input
               className="absolute h-px w-px opacity-0"

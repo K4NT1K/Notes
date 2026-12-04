@@ -1,6 +1,6 @@
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { useNavigate } from "react-router"
-import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { useAuthStore } from "../stores/auth.state.ts"
 import { useNoteMutation } from "../hooks/useNoteMutation.ts"
 import NoteCard from "../components/NoteCard.tsx"
 
@@ -12,7 +12,7 @@ type CreateNoteFormValues = {
 }
 
 export default function CreateNotePage() {
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const navigate = useNavigate()
   const createMutation = useNoteMutation(user?.id)
 
@@ -52,12 +52,12 @@ export default function CreateNotePage() {
 
   return (
     <form
-      className="mx-auto mt-0 mb-7.5 box-border w-[calc(100%-40px)] max-w-140 rounded-[7px] border border-[#e1e1e1] bg-white p-4.5"
+      className="mx-auto mt-0 mb-7.5 box-border w-[calc(100%-40px)] max-w-140 rounded-[7px] border border-line bg-surface p-4.5"
       onSubmit={handleSubmit(handleFormSubmit)}
     >
       <div className="mb-2.5">
         <input
-          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2 focus:outline-none"
+          className="block box-border w-full rounded-[5px] border border-line-strong bg-surface px-2.5 py-2 placeholder:text-muted focus:border-focus"
           type="text"
           placeholder="Title"
           {...register("title", {
@@ -66,18 +66,18 @@ export default function CreateNotePage() {
             },
           })}
         />
-        {errors.title && <p className="mt-1.25 mr-0 mb-0 ml-0 text-[13px] text-[#b42318]">{errors.title.message}</p>}
+        {errors.title && <p className="mt-1.25 mr-0 mb-0 ml-0 text-[13px] text-danger">{errors.title.message}</p>}
       </div>
       <div className="mb-2.5">
         <textarea
-          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2 focus:outline-none min-h-17.5 resize-y"
+          className="block box-border w-full rounded-[5px] border border-line-strong bg-surface px-2.5 py-2 placeholder:text-muted focus:border-focus min-h-17.5 resize-y"
           placeholder="Write something..."
           {...register("content")}
         />
       </div>
       <div className="mb-2.5">
         <input
-          className="block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2 focus:outline-none"
+          className="block box-border w-full rounded-[5px] border border-line-strong bg-surface px-2.5 py-2 placeholder:text-muted focus:border-focus"
           type="text"
           placeholder="tag1, tag2, tag3"
           {...register("tags", {
@@ -90,24 +90,24 @@ export default function CreateNotePage() {
             },
           })}
         />
-        {errors.tags && <p className="mt-1.25 mr-0 mb-0 ml-0 text-[13px] text-[#b42318]">{errors.tags.message}</p>}
+        {errors.tags && <p className="mt-1.25 mr-0 mb-0 ml-0 text-[13px] text-danger">{errors.tags.message}</p>}
       </div>
       <div className="mb-2.5">
-        <label className="flex items-center gap-1.5 text-[13px] text-[#666]">
+        <label className="flex items-center gap-1.5 text-[13px] text-muted">
           <input type="checkbox" {...register("hidden")} />
           Hidden
         </label>
       </div>
-      <div className="mt-4.5 flex flex-wrap gap-2.5 border-t border-[#eee] pt-4">
+      <div className="mt-4.5 flex flex-wrap gap-2.5 border-t border-line pt-4">
         <button
-          className="cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-white enabled:hover:bg-[#111] disabled:cursor-not-allowed disabled:opacity-50"
+          className="cursor-pointer rounded-[5px] border border-action bg-action px-3.5 py-1.5 text-on-action enabled:hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50"
           type="submit"
           disabled={!isValid || createMutation.isPending}
         >
           {createMutation.isPending ? "Creating..." : "Add note"}
         </button>
         <button
-          className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.5 text-[#444] enabled:hover:border-[#aaa] enabled:hover:bg-[#f1f1f1] disabled:cursor-not-allowed disabled:opacity-50"
+          className="cursor-pointer rounded-[5px] border border-line-strong bg-surface px-3.5 py-1.5 text-ink enabled:hover:border-focus enabled:hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50"
           type="button"
           disabled={createMutation.isPending}
           onClick={() => {
@@ -118,7 +118,7 @@ export default function CreateNotePage() {
           Clear
         </button>
         <button
-          className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.5 text-[#444] enabled:hover:border-[#aaa] enabled:hover:bg-[#f1f1f1] disabled:cursor-not-allowed disabled:opacity-50"
+          className="cursor-pointer rounded-[5px] border border-line-strong bg-surface px-3.5 py-1.5 text-ink enabled:hover:border-focus enabled:hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50"
           type="button"
           disabled={createMutation.isPending}
           onClick={() => navigate(-1)}
@@ -128,7 +128,7 @@ export default function CreateNotePage() {
       </div>
       {pendingChange?.kind === "create" && <NoteCard note={pendingChange.note} pending />}
       {createMutation.error && (
-        <p className="mt-2.5 text-[13px] text-[#b42318]" role="alert">
+        <p className="mt-2.5 text-[13px] text-danger" role="alert">
           {createMutation.error.message}
         </p>
       )}

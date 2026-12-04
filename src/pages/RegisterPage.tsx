@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form"
 import { useMutation } from "@tanstack/react-query"
 import { API_URL } from "../api.ts"
 import { useNavigate } from "react-router"
-import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { useAuthStore } from "../stores/auth.state.ts"
 import type { User } from "../types.ts"
 
 type RegisterFormValues = {
@@ -32,7 +32,7 @@ async function registerUser(values: RegisterFormValues): Promise<User> {
 
 export default function RegisterPage() {
   const navigate = useNavigate()
-  const { setUser } = useAuthContext()
+  const setUser = useAuthStore((state) => state.login)
   const registration = useMutation({ mutationFn: registerUser, gcTime: 0 })
 
   const {
@@ -57,42 +57,42 @@ export default function RegisterPage() {
   return (
     <main className="mx-auto my-15 max-w-110 px-5 py-0">
       <h1 className="mt-0 mr-0 mb-5 ml-0 text-[32px] font-bold">Register</h1>
-      <form className="rounded-[7px] border border-[#e1e1e1] bg-white p-5" onSubmit={handleSubmit(handleRegister)}>
-        <label className="mb-1.5 block text-[#666]" htmlFor="email">
+      <form className="rounded-[7px] border border-line bg-surface p-5" onSubmit={handleSubmit(handleRegister)}>
+        <label className="mb-1.5 block text-muted" htmlFor="email">
           Email
         </label>
         <input
-          className="mb-4 block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2.25 focus:border-[#888] focus:outline-none"
+          className="mb-4 block box-border w-full rounded-[5px] border border-line-strong bg-surface px-2.5 py-2.25 placeholder:text-muted focus:border-focus"
           id="email"
           type="email"
           placeholder="Email"
           {...register("email", { required: true, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ })}
         />
-        <label className="mb-1.5 block text-[#666]" htmlFor="password">
+        <label className="mb-1.5 block text-muted" htmlFor="password">
           Password
         </label>
         <input
-          className="mb-4 block box-border w-full rounded-[5px] border border-[#ddd] bg-white px-2.5 py-2.25 focus:border-[#888] focus:outline-none"
+          className="mb-4 block box-border w-full rounded-[5px] border border-line-strong bg-surface px-2.5 py-2.25 placeholder:text-muted focus:border-focus"
           id="password"
           type="password"
           placeholder="Password"
           {...register("password", { required: true, minLength: 4 })}
         />
         {registration.error && (
-          <p className="mt-0 mr-0 mb-3 ml-0 text-[#b42318]" role="alert">
+          <p className="mt-0 mr-0 mb-3 ml-0 text-danger" role="alert">
             {registration.error.message}
           </p>
         )}
         <div className="mt-5 flex flex-wrap gap-2.5">
           <button
-            className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-[12px] text-white no-underline hover:bg-[#111] disabled:cursor-not-allowed disabled:bg-[#a0a0a0]"
+            className="inline-block cursor-pointer rounded-[5px] border border-action bg-action px-3.5 py-1.5 text-[12px] text-on-action no-underline enabled:hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50"
             type="submit"
             disabled={!isValid || registration.isPending}
           >
             {registration.isPending ? "Registering..." : "Register"}
           </button>
           <button
-            className="cursor-pointer rounded-[5px] border border-[#ddd] bg-white px-3.5 py-1.5 text-[12px] text-[#444] enabled:hover:border-[#aaa] enabled:hover:bg-[#f1f1f1] disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-[5px] border border-line-strong bg-surface px-3.5 py-1.5 text-[12px] text-ink enabled:hover:border-focus enabled:hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50"
             type="button"
             disabled={registration.isPending}
             onClick={() => navigate(-1)}

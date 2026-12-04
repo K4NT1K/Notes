@@ -1,14 +1,15 @@
 import { fetchNotes } from "../api.ts"
 import NoteCard from "../components/NoteCard.tsx"
 import NoteFilterForm from "../components/NoteFilterForm.tsx"
-import { useAuthContext } from "../hooks/useAuthContext.tsx"
+import { useAuthStore } from "../stores/auth.state.ts"
 import { Link } from "react-router"
 import { useState } from "react"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { applyNoteChanges, notesKey, useNoteMutation, usePendingNoteChanges } from "../hooks/useNoteMutation.ts"
+import type { Note } from "../types.ts"
 
 export default function NotesPage() {
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const userId = user?.id
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [search, setSearch] = useState("")
@@ -40,9 +41,9 @@ export default function NotesPage() {
     )
   const pendingIds = new Set(pendingChanges.flatMap((change) => (change.kind === "delete" ? [] : [change.note.id])))
 
-  const handleDelete = (id: string) => {
+  const handleDelete = ({ id, title }: Note) => {
     if (deleteMutation.isPending) return
-    deleteMutation.mutate({ kind: "delete", id })
+    deleteMutation.mutate({ kind: "delete", id, title })
   }
 
   return (
@@ -60,7 +61,7 @@ export default function NotesPage() {
       />
       <div className="mb-4 flex justify-end">
         <Link
-          className="inline-block cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-2 text-[12px] text-white no-underline hover:bg-[#111]"
+          className="inline-block cursor-pointer rounded-[5px] border border-action bg-action px-3.5 py-2 text-[12px] text-on-action no-underline hover:bg-action-hover"
           to="/notes/create"
         >
           + Create Note
@@ -68,16 +69,16 @@ export default function NotesPage() {
       </div>
       {notesQuery.isLoading && <p>Loading notes...</p>}
       {notesQuery.isFetching && !notesQuery.isLoading && (
-        <p className="mb-2 flex items-center gap-2 text-[13px] text-[#111]">
+        <p className="mb-2 flex items-center gap-2 text-[13px] text-ink">
           <span
             aria-hidden="true"
-            className="size-3.5 shrink-0 rounded-full border-2 border-[#ccd6e3] border-t-[#111] motion-safe:animate-spin"
+            className="size-3.5 shrink-0 rounded-full border-2 border-surface-selected border-t-action motion-safe:animate-spin"
           />
           Updating notes...
         </p>
       )}
-      {notesQuery.error && <p>Error loading notes: {notesQuery.error.message}</p>}
-      {deleteMutation.error && <p role="alert">{deleteMutation.error.message}</p>}
+      {notesQuery.error && <p className="text-danger">Error loading notes: {notesQuery.error.message}</p>}
+      {deleteMutation.error && <p className="text-danger" role="alert">{deleteMutation.error.message}</p>}
       {notesQuery.isSuccess && notes.length === 0 && <p>No notes found.</p>}
 
       {notes.map((note) => (
@@ -92,7 +93,7 @@ export default function NotesPage() {
 
       {notesQuery.hasNextPage && (
         <button
-          className="mt-4.5 cursor-pointer rounded-[5px] border border-[#333] bg-[#333] px-3.5 py-1.5 text-white enabled:hover:bg-[#111] disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-4.5 cursor-pointer rounded-[5px] border border-action bg-action px-3.5 py-1.5 text-on-action enabled:hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => notesQuery.fetchNextPage()}
           disabled={!notesQuery.hasNextPage || notesQuery.isFetchingNextPage}
         >
