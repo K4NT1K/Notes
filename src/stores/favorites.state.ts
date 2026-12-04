@@ -1,22 +1,27 @@
-import {create} from 'zustand'
-import {
-  persist
-} from 'zustand/middleware'
+import { create } from "zustand"
+import { persist } from "zustand/middleware"
 
-  interface FavoritesState {
-    noteIds: string[]
+interface FavoritesState {
+  noteIds: string[]
   toggleFavorite: (noteId: string) => void
+  removeFavorite: (noteId: string) => void
 }
 
 export const useFavoritesStore = create<FavoritesState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       noteIds: [],
-      toggleFavorite: (noteId: string) =>
-        set((state) => ({
-        noteIds: state.noteIds.includes(noteId) ? state.noteIds.filter((id) => id !== noteId) : [...state.noteIds, noteId],
-      })),
+      toggleFavorite: (noteId) =>
+        set(({ noteIds }) => ({
+          noteIds: noteIds.includes(noteId) ? noteIds.filter((id) => id !== noteId) : [...noteIds, noteId],
+        })),
+      removeFavorite: (noteId) => {
+        const { noteIds } = get()
+        if (noteIds.includes(noteId)) {
+          set({ noteIds: noteIds.filter((id) => id !== noteId) })
+        }
+      },
     }),
-    { name: 'favorites' }
+    { name: "favorites", partialize: ({ noteIds }) => ({ noteIds }) }
   )
 )

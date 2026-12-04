@@ -1,5 +1,6 @@
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query"
 import { API_URL } from "../api.ts"
+import { useFavoritesStore } from "../stores/favorites.state.ts"
 import type { Note, NoteDTO } from "../types.ts"
 import { mapNoteFromDTO, mapNoteToDTO } from "../utils.ts"
 
@@ -88,6 +89,7 @@ export function useNoteMutation(authorId: string | undefined) {
       ])
 
       if (change.kind === "delete") {
+        useFavoritesStore.getState().removeFavorite(id)
         queryClient.setQueryData<Note | null>(detailKey, (note) => (note === undefined ? undefined : null))
       } else if (saved) {
         queryClient.setQueryData(detailKey, saved)
