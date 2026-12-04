@@ -1,5 +1,6 @@
 import type { Note } from "../types.ts"
 import { Link } from "react-router"
+import { useFavoritesStore } from "../stores/favorites.state.ts"
 
 interface Props {
   note: Note
@@ -9,6 +10,9 @@ interface Props {
 }
 
 export default function NoteCard({ note, onDelete, pending = false, deleteDisabled = false }: Props) {
+  const isFavorite = useFavoritesStore((state) => state.noteIds.includes(note.id))
+  const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite)
+
   const heading = (
     <>
       <div className="mb-1.5 flex items-baseline justify-between gap-4">
@@ -36,9 +40,21 @@ export default function NoteCard({ note, onDelete, pending = false, deleteDisabl
           {note.content && <p className="mb-2.5 line-clamp-3 whitespace-pre-wrap">{note.content}</p>}
         </>
       ) : (
-        <Link className="text-inherit no-underline hover:text-[#666]" to={`/notes/${note.id}`}>
-          {heading}
-        </Link>
+        <div className="flex items-start gap-3">
+          <Link className="min-w-0 flex-1 text-inherit no-underline hover:text-[#666]" to={`/notes/${note.id}`}>
+            {heading}
+          </Link>
+          <button
+            type="button"
+            aria-label={`Favorite: ${note.title}`}
+            aria-pressed={isFavorite}
+            title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+            className={`grid size-8 shrink-0 cursor-pointer place-items-center rounded-[5px] border border-transparent text-lg hover:border-[#ddd] hover:bg-[#f1f1f1] focus-visible:outline-2 focus-visible:outline-offset-2 ${isFavorite ? "text-yellow-400" : "text-[#666]"}`}
+            onClick={() => toggleFavorite(note.id)}
+          >
+            <span aria-hidden="true">{isFavorite ? "★" : "☆"}</span>
+          </button>
+        </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
